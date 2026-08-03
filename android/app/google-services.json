@@ -1,0 +1,47 @@
+{
+  "project_info": {
+    "project_number": "398761930846",
+    "project_id": "nutri-mind-ai-4ce09",
+    "storage_bucket": "nutri-mind-ai-4ce09.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:398761930846:android:82dabc08931e3ccfadc4cf",
+        "android_client_info": {
+          "package_name": "com.example.nutri_mind_ai"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "398761930846-7vngknokvguljtrvrheqqumb6inl5hlu.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.example.nutri_mind_ai",
+            "certificate_hash": "6443cee14baca53a3629a3ddbeee36d26ffa32be"
+          }
+        },
+        {
+          "client_id": "398761930846-nl2pd7hde157ki347aqrl4t7u0vioo14.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAPBTUyitF3QACJ5rjn6sneSkYdonbkTwk"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "398761930846-nl2pd7hde157ki347aqrl4t7u0vioo14.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
