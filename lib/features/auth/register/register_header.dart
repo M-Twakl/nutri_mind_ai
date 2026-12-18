@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:nutri_mind_ai/core/localization/app_strings.dart';
 
 class RegisterHeader extends StatelessWidget {
   const RegisterHeader({super.key});
@@ -19,12 +20,12 @@ class RegisterHeader extends StatelessWidget {
         ),
         const SizedBox(height: 12),
         Text(
-          'Create Account',
+          AppStrings.createAccount,
           style: textTheme.headlineMedium?.copyWith(color: colorScheme.onSurface),
         ),
         const SizedBox(height: 4),
         Text(
-          'Start your personalized wellness journey.',
+          AppStrings.registerSubtitle,
           style: textTheme.bodyMedium?.copyWith(
             color: colorScheme.onSurfaceVariant,
           ),

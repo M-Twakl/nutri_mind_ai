@@ -6,16 +6,18 @@ import 'app_colors.dart';
 class AppTheme {
   static ThemeData get darkTheme {
     return ThemeData(
+      useMaterial3: true,
       brightness: Brightness.dark,
-
       scaffoldBackgroundColor: const Color(0xFF0F172A),
       colorScheme: const ColorScheme.dark(
         brightness: Brightness.dark,
         primary: Color(0xFF4EDEA3),
+        onPrimary: Color(0xFF003824),
         primaryContainer: Color(0xFF10B981),
+        onPrimaryContainer: Colors.white,
         secondary: Color(0xFF4FDBC8),
+        onSecondary: Color(0xFF003731),
         tertiary: Color(0xFF4AE176),
-        background: Color(0xFF0F172A),
         surface: Color(0xFF0F172A),
         surfaceContainer: Color(0xFF1E293B),
         surfaceContainerHighest: Color(0xFF243244),
@@ -24,6 +26,7 @@ class AppTheme {
         outline: Color(0xFF86948A),
         outlineVariant: Color(0xFF3C4A42),
         error: Color(0xFFFFB4AB),
+        onError: Color(0xFF690005),
       ),
       // Applying the Fluid-Fixed Typography Hierarchy
       textTheme: GoogleFonts.beVietnamProTextTheme(ThemeData.dark().textTheme).copyWith(
@@ -36,6 +39,14 @@ class AppTheme {
         labelSmall: GoogleFonts.beVietnamPro(fontSize: 12, fontWeight: FontWeight.w500), // label-sm
       ),
       // Default styling for all primary buttons
+      cardTheme: CardThemeData(
+        color: const Color(0xFF1E293B),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(24),
+          side: const BorderSide(color: Color(0xFF3C4A42), width: 1),
+        ),
+        elevation: 0,
+      ),
       elevatedButtonTheme: ElevatedButtonThemeData(
         style: ElevatedButton.styleFrom(
           backgroundColor: AppColors.primaryContainer,

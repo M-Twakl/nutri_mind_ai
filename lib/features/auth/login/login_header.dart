@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:nutri_mind_ai/core/localization/app_strings.dart';
 
 class LoginHeader extends StatelessWidget {
   const LoginHeader({super.key});
@@ -28,13 +29,13 @@ class LoginHeader extends StatelessWidget {
             end: Alignment.bottomRight,
           ).createShader(bounds),
           child: Text(
-            'Welcome back!',
+            AppStrings.welcomeBack,
             style: textTheme.displayMedium?.copyWith(color: Colors.white),
           ),
         ),
         const SizedBox(height: 8),
         Text(
-          'Log in to continue your nutrition journey.',
+          AppStrings.loginSubtitle,
           style: textTheme.bodyMedium?.copyWith(
             color: colorScheme.onSurfaceVariant,
           ),

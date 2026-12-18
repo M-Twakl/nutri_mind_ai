@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:nutri_mind_ai/features/auth/controller/auth_cubit.dart';
+import 'package:nutri_mind_ai/features/auth/presentation/cubit/auth_form_cubit.dart';
 import 'package:nutri_mind_ai/features/auth/register/register_footer.dart';
 import 'package:nutri_mind_ai/features/auth/register/register_form_field.dart';
 import 'package:nutri_mind_ai/features/auth/register/register_header.dart';
@@ -14,31 +14,32 @@ class RegisterScreen extends StatelessWidget {
 
     return Scaffold(
       backgroundColor: colorScheme.surface,
-      body: BlocConsumer<AuthCubit, AuthState>(
+      body: BlocConsumer<AuthFormCubit, AuthFormState>(
         listener: (context, state) {
-          if (state is SignupFailure) {
+          if (state is AuthFormFailure) {
             ScaffoldMessenger.of(context).showSnackBar(
               SnackBar(
-                content: Text(state.msg),
+                content: Text(state.message),
                 backgroundColor: colorScheme.error,
               ),
             );
           }
         },
         builder: (context, state) {
-          final isLoading = state is SignupLoading;
+          final isLoading = state is AuthFormLoading;
 
           return SafeArea(
             child: Center(
               child: SingleChildScrollView(
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
                 child: Column(
                   children: [
-                    RegisterHeader(),
-                    SizedBox(height: 24),
+                    const RegisterHeader(),
+                    const SizedBox(height: 24),
                     RegisterFormField(isLoading: isLoading),
-                    SizedBox(height: 24),
-                    RegisterFooter(),
+                    const SizedBox(height: 24),
+                    const RegisterFooter(),
                   ],
                 ),
               ),

@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:nutri_mind_ai/core/helpers/theme/widgets/glass_card.dart';
-import 'package:nutri_mind_ai/features/auth/controller/auth_cubit.dart';
+import 'package:nutri_mind_ai/core/localization/app_strings.dart';
+import 'package:nutri_mind_ai/features/auth/presentation/cubit/auth_session_cubit.dart';
 
 class SupportAndLogoutCard extends StatelessWidget {
   const SupportAndLogoutCard({super.key});
@@ -14,20 +15,22 @@ class SupportAndLogoutCard extends StatelessWidget {
       context: context,
       builder: (BuildContext dialogContext) {
         return AlertDialog(
-          backgroundColor: colorScheme.surfaceVariant,
+          backgroundColor: colorScheme.surfaceContainer,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(24),
-            side: BorderSide(color: Colors.white.withOpacity(0.05)),
+            side: BorderSide(
+              color: colorScheme.outlineVariant.withValues(alpha: 0.4),
+            ),
           ),
           title: Text(
-            'Log Out',
+            AppStrings.logoutConfirmTitle,
             style: textTheme.titleLarge?.copyWith(
               color: colorScheme.onSurface,
               fontWeight: FontWeight.bold,
             ),
           ),
           content: Text(
-            'Are you sure you want to log out of NutriMind AI?',
+            AppStrings.logoutConfirmBody,
             style: textTheme.bodyMedium?.copyWith(
               color: colorScheme.onSurfaceVariant,
             ),
@@ -39,7 +42,7 @@ class SupportAndLogoutCard extends StatelessWidget {
                 Navigator.of(dialogContext).pop();
               },
               child: Text(
-                'Return',
+                AppStrings.returnLabel,
                 style: textTheme.labelMedium?.copyWith(
                   color: colorScheme.onSurfaceVariant,
                 ),
@@ -47,21 +50,21 @@ class SupportAndLogoutCard extends StatelessWidget {
             ),
             ElevatedButton(
               style: ElevatedButton.styleFrom(
-                backgroundColor: colorScheme.error.withOpacity(0.1),
+                backgroundColor: colorScheme.error.withValues(alpha: 0.1),
                 foregroundColor: colorScheme.error,
                 elevation: 0,
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(12),
                   side: BorderSide(
-                    color: colorScheme.error.withOpacity(0.3),
+                    color: colorScheme.error.withValues(alpha: 0.3),
                   ),
                 ),
               ),
               onPressed: () {
                 Navigator.of(dialogContext).pop();
-                context.read<AuthCubit>().logOut();
+                context.read<AuthSessionCubit>().logOut();
               },
-              child: const Text('Log Out'),
+              child: const Text(AppStrings.logOut),
             ),
           ],
         );
@@ -82,18 +85,18 @@ class SupportAndLogoutCard extends StatelessWidget {
             color: Colors.transparent,
             child: ListTile(
               leading: Icon(Icons.help_outline, color: colorScheme.onSurfaceVariant),
-              title: Text('Support & FAQ', style: textTheme.bodyMedium?.copyWith(color: colorScheme.onSurface)),
+              title: Text(AppStrings.supportAndFaq, style: textTheme.bodyMedium?.copyWith(color: colorScheme.onSurface)),
               trailing: Icon(Icons.chevron_right, color: colorScheme.onSurfaceVariant),
               onTap: () {},
             ),
           ),
-          const Divider(color: Colors.white10, height: 1, indent: 16, endIndent: 16),
+          Divider(color: colorScheme.outlineVariant.withValues(alpha: 0.3), height: 1, indent: 16, endIndent: 16),
           Material(
             color: Colors.transparent,
             child: ListTile(
               leading: Icon(Icons.logout, color: colorScheme.error),
               title: Text(
-                'Log Out',
+                AppStrings.logOut,
                 style: textTheme.bodyMedium?.copyWith(
                   color: colorScheme.error,
                   fontWeight: FontWeight.bold,

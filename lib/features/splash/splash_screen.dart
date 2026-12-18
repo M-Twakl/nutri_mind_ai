@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:nutri_mind_ai/features/auth/controller/auth_cubit.dart';
+import 'package:nutri_mind_ai/core/localization/app_strings.dart';
+import 'package:nutri_mind_ai/features/auth/presentation/cubit/auth_session_cubit.dart';
 import 'package:nutri_mind_ai/features/splash/background_circle.dart';
 import 'package:nutri_mind_ai/features/splash/glowing_logo.dart';
 import 'package:nutri_mind_ai/features/splash/gradient_text.dart';
@@ -24,7 +25,7 @@ class _SplashScreenState extends State<SplashScreen> {
   Future<void> _initializeApp() async {
     await Future.delayed(const Duration(seconds: 2));
     if (mounted) {
-      context.read<AuthCubit>().checkAuthStatus();
+      context.read<AuthSessionCubit>().checkAuthStatus();
     }
   }
 
@@ -50,13 +51,13 @@ class _SplashScreenState extends State<SplashScreen> {
                         .fadeIn(duration: 800.ms)
                         .slideY(begin: 0.2, end: 0, curve: Curves.easeOutCubic),
                     SizedBox(height: 24),
-                    GradientText(text: 'NutriMind AI',)
+                    GradientText(text: AppStrings.appName)
                         .animate(delay: 200.ms)
                         .fadeIn(duration: 800.ms)
                         .slideY(begin: 0.2, end: 0, curve: Curves.easeOutCubic),
                     SizedBox(height: 8),
                     Text(
-                      'Your AI Nutrition Assistant',
+                      AppStrings.appTagline,
                       style: textTheme.bodyLarge?.copyWith(
                         color: colorScheme.onSurfaceVariant,
                         letterSpacing: 1.2,

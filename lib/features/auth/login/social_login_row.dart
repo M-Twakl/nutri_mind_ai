@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_svg/svg.dart';
-import 'package:nutri_mind_ai/features/auth/controller/auth_cubit.dart';
+import 'package:nutri_mind_ai/core/localization/app_strings.dart';
+import 'package:nutri_mind_ai/features/auth/presentation/cubit/auth_form_cubit.dart';
 
 class SocialLoginRow extends StatelessWidget {
   const SocialLoginRow({super.key});
@@ -18,7 +19,7 @@ class SocialLoginRow extends StatelessWidget {
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16),
               child: Text(
-                'OR CONTINUE WITH',
+                AppStrings.orContinueWith,
                 style: Theme.of(context).textTheme.labelSmall?.copyWith(
                   color: colorScheme.onSurfaceVariant,
                   letterSpacing: 1.2,
@@ -35,19 +36,19 @@ class SocialLoginRow extends StatelessWidget {
             _buildSocialButton(
               context: context,
               icon: 'assets/icons/google.svg',
-              onTap: () => context.read<AuthCubit>().signInWithGoogle(),
+              onTap: () => context.read<AuthFormCubit>().signInWithGoogle(),
             ),
             const SizedBox(width: 20),
             _buildSocialButton(
               context: context,
               icon: 'assets/icons/facebook.svg',
-              onTap: () => context.read<AuthCubit>().signInWithFacebook(),
+              onTap: () => context.read<AuthFormCubit>().signInWithFacebook(),
             ),
             const SizedBox(width: 20),
             _buildSocialButton(
               context: context,
               icon: 'assets/icons/microsoft.svg',
-              onTap: () => context.read<AuthCubit>().signInWithMicrosoft(),
+              onTap: () => context.read<AuthFormCubit>().signInWithMicrosoft(),
             ),
           ],
         ),

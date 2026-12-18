@@ -2,8 +2,10 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
-import 'package:nutri_mind_ai/features/auth/controller/auth_cubit.dart';
+import 'package:nutri_mind_ai/core/di/injection_container.dart';
 import 'package:nutri_mind_ai/features/auth/login/login_view.dart';
+import 'package:nutri_mind_ai/features/auth/presentation/cubit/auth_form_cubit.dart';
+import 'package:nutri_mind_ai/features/auth/presentation/cubit/auth_session_cubit.dart';
 import 'package:nutri_mind_ai/features/auth/register/register_view.dart';
 import 'package:nutri_mind_ai/features/home_nav/home_nav.dart';
 import 'package:nutri_mind_ai/features/home_nav/screens/challenges/challenges_view.dart';
@@ -14,7 +16,6 @@ import 'package:nutri_mind_ai/features/home_nav/screens/profile/profile_view.dar
 import 'package:nutri_mind_ai/features/scanner/scanner_view.dart';
 import 'package:nutri_mind_ai/features/settings/settings_view.dart';
 import 'package:nutri_mind_ai/features/splash/splash_screen.dart';
-
 
 class CubitListenable<T> extends ChangeNotifier {
   CubitListenable(Stream<T> stream) {
@@ -31,35 +32,33 @@ class CubitListenable<T> extends ChangeNotifier {
 }
 
 class AppRouter {
-  static GoRouter createRouter(AuthCubit authCubit) {
+  static GoRouter createRouter(AuthSessionCubit authSessionCubit) {
     return GoRouter(
       initialLocation: '/splash',
-      refreshListenable: CubitListenable<AuthState>(authCubit.stream),
+      refreshListenable:
+          CubitListenable<AuthSessionState>(authSessionCubit.stream),
       redirect: (context, state) {
-        final authState = authCubit.state;
+        final authState = authSessionCubit.state;
         final isGoingToSplash = state.matchedLocation == '/splash';
         final isGoingToLogin = state.matchedLocation == '/login';
         final isGoingToRegister = state.matchedLocation == '/register';
 
-
-        if (authState is AuthInitial) {
-          return '/splash';
+        if (authState is AuthSessionInitial) {
+          return isGoingToSplash ? null : '/splash';
         }
 
-        if (authState is Authenticated ||
-            authState is LoginSuccess ||
-            authState is SignupSuccess) {
+        if (authState is AuthAuthenticated) {
           if (isGoingToSplash || isGoingToLogin || isGoingToRegister) {
             return '/home';
           }
+          return null;
         }
 
-        if (authState is Unauthenticated ||
-            authState is LoginFailure ||
-            authState is SignupFailure) {
+        if (authState is AuthUnauthenticated) {
           if (!isGoingToLogin && !isGoingToRegister) {
             return '/login';
           }
+          return null;
         }
 
         return null;
@@ -71,11 +70,17 @@ class AppRouter {
         ),
         GoRoute(
           path: '/login',
-          builder: (context, state) => const LoginScreen(),
+          builder: (context, state) => BlocProvider(
+            create: (_) => sl<AuthFormCubit>(),
+            child: const LoginScreen(),
+          ),
         ),
         GoRoute(
           path: '/register',
-          builder: (context, state) => const RegisterScreen(),
+          builder: (context, state) => BlocProvider(
+            create: (_) => sl<AuthFormCubit>(),
+            child: const RegisterScreen(),
+          ),
         ),
         GoRoute(
           path: '/scanner',
@@ -85,7 +90,6 @@ class AppRouter {
           path: '/settings',
           builder: (context, state) => const SettingsScreen(),
         ),
-
         StatefulShellRoute.indexedStack(
           builder: (context, state, navigationShell) {
             return BlocProvider(
@@ -102,7 +106,6 @@ class AppRouter {
                 ),
               ],
             ),
-
             StatefulShellBranch(
               routes: [
                 GoRoute(
@@ -111,7 +114,6 @@ class AppRouter {
                 ),
               ],
             ),
-
             StatefulShellBranch(
               routes: [
                 GoRoute(
@@ -120,7 +122,6 @@ class AppRouter {
                 ),
               ],
             ),
-
             StatefulShellBranch(
               routes: [
                 GoRoute(

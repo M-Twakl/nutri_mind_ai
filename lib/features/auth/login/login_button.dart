@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:nutri_mind_ai/core/localization/app_strings.dart';
 
 class LoginButton extends StatelessWidget {
   const LoginButton({super.key, required this.isLoading, required this.onPressed});
@@ -45,7 +46,7 @@ class LoginButton extends StatelessWidget {
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 Text(
-                  'Log In',
+                  AppStrings.logIn,
                   style: TextStyle(
                     fontSize: 16,
                     fontWeight: FontWeight.bold,

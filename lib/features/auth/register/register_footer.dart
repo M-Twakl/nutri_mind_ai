@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:nutri_mind_ai/core/localization/app_strings.dart';
 
 class RegisterFooter extends StatelessWidget {
   const RegisterFooter({super.key});
@@ -13,7 +14,7 @@ class RegisterFooter extends StatelessWidget {
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
         Text(
-          "Already have an account?",
+          AppStrings.alreadyHaveAccount,
           style: textTheme.bodyMedium?.copyWith(
             color: colorScheme.onSurfaceVariant,
           ),
@@ -21,7 +22,7 @@ class RegisterFooter extends StatelessWidget {
         TextButton(
           onPressed: () => context.go('/login'),
           child: Text(
-            'Log In',
+            AppStrings.logIn,
             style: textTheme.bodyMedium?.copyWith(
               color: colorScheme.primary,
               fontWeight: FontWeight.bold,

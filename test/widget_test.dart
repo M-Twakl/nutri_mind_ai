@@ -1,30 +1,93 @@
-// This is a basic Flutter widget test.
-//
-// To perform an interaction with a widget in your test, use the WidgetTester
-// utility in the flutter_test package. For example, you can send tap and scroll
-// gestures. You can also use WidgetTester to find child widgets in the widget
-// tree, read text, and verify that the values of widget properties are correct.
-
+import 'package:dartz/dartz.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:nutri_mind_ai/core/error/failures.dart';
+import 'package:nutri_mind_ai/core/localization/app_strings.dart';
+import 'package:nutri_mind_ai/features/auth/domain/entities/user_entity.dart';
+import 'package:nutri_mind_ai/features/auth/domain/repositories/auth_repository.dart';
+import 'package:nutri_mind_ai/features/auth/domain/usecases/auth_usecases.dart';
+import 'package:nutri_mind_ai/features/auth/login/login_form_field.dart';
+import 'package:nutri_mind_ai/features/auth/presentation/cubit/auth_form_cubit.dart';
 
-import 'package:nutri_mind_ai/main.dart';
+class _StubAuthRepository implements AuthRepository {
+  @override
+  Stream<UserEntity?> get authStateChanges => const Stream.empty();
+
+  @override
+  UserEntity? get currentUser => null;
+
+  @override
+  Future<Either<Failure, UserEntity>> loginWithEmail({
+    required String email,
+    required String password,
+  }) async =>
+      const Right(UserEntity(uid: '1'));
+
+  @override
+  Future<Either<Failure, void>> resetPassword(String email) async =>
+      const Right(null);
+
+  @override
+  Future<Either<Failure, UserEntity>> signInWithFacebook() async =>
+      const Right(UserEntity(uid: '1'));
+
+  @override
+  Future<Either<Failure, UserEntity>> signInWithGoogle() async =>
+      const Right(UserEntity(uid: '1'));
+
+  @override
+  Future<Either<Failure, UserEntity>> signInWithMicrosoft() async =>
+      const Right(UserEntity(uid: '1'));
+
+  @override
+  Future<Either<Failure, void>> signOut() async => const Right(null);
+
+  @override
+  Future<Either<Failure, UserEntity>> signUpWithEmail({
+    required String fullName,
+    required String email,
+    required String password,
+  }) async =>
+      const Right(UserEntity(uid: '1'));
+}
 
 void main() {
-  testWidgets('Counter increments smoke test', (WidgetTester tester) async {
-    // Build our app and trigger a frame.
-    await tester.pumpWidget(const MyApp());
+  testWidgets(
+      'LoginFormField omits Remember Me and opens Forgot Password dialog',
+      (WidgetTester tester) async {
+    final repo = _StubAuthRepository();
+    final formCubit = AuthFormCubit(
+      loginUseCase: LoginUseCase(repo),
+      signUpUseCase: SignUpUseCase(repo),
+      resetPasswordUseCase: ResetPasswordUseCase(repo),
+      signInWithGoogleUseCase: SignInWithGoogleUseCase(repo),
+      signInWithFacebookUseCase: SignInWithFacebookUseCase(repo),
+      signInWithMicrosoftUseCase: SignInWithMicrosoftUseCase(repo),
+    );
 
-    // Verify that our counter starts at 0.
-    expect(find.text('0'), findsOneWidget);
-    expect(find.text('1'), findsNothing);
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: SingleChildScrollView(
+            child: BlocProvider.value(
+              value: formCubit,
+              child: const LoginFormField(isLoading: false),
+            ),
+          ),
+        ),
+      ),
+    );
 
-    // Tap the '+' icon and trigger a frame.
-    await tester.tap(find.byIcon(Icons.add));
-    await tester.pump();
+    expect(find.text('Remember me'), findsNothing);
+    expect(find.text(AppStrings.forgotPassword), findsOneWidget);
 
-    // Verify that our counter has incremented.
-    expect(find.text('0'), findsNothing);
-    expect(find.text('1'), findsOneWidget);
+    await tester.tap(find.text(AppStrings.forgotPassword));
+    await tester.pumpAndSettle();
+
+    expect(find.text(AppStrings.resetPasswordTitle), findsOneWidget);
+    expect(find.text(AppStrings.sendResetLink), findsOneWidget);
+
+    await formCubit.close();
   });
 }

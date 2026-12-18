@@ -2,9 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:nutri_mind_ai/core/helpers/theme/widgets/glass_card.dart';
 import 'package:nutri_mind_ai/core/helpers/theme/widgets/glass_text_field.dart';
-import 'package:nutri_mind_ai/features/auth/controller/auth_cubit.dart';
+import 'package:nutri_mind_ai/core/localization/app_strings.dart';
+import 'package:nutri_mind_ai/features/auth/presentation/cubit/auth_form_cubit.dart';
 import 'package:nutri_mind_ai/features/auth/register/register_button.dart';
-
 
 class RegisterFormField extends StatefulWidget {
   const RegisterFormField({super.key, required this.isLoading});
@@ -17,18 +17,26 @@ class RegisterFormField extends StatefulWidget {
 
 class _RegisterFormFieldState extends State<RegisterFormField> {
   final _formKey = GlobalKey<FormState>();
-  final TextEditingController _fullNameControl = TextEditingController();
+  final _fullNameController = TextEditingController();
+  final _emailController = TextEditingController();
+  final _passwordController = TextEditingController();
+  final _confirmPasswordController = TextEditingController();
   bool _termsAccepted = false;
+  bool _isPasswordObscured = true;
+  bool _isConfirmObscured = true;
 
   @override
   void dispose() {
-    _fullNameControl.dispose();
+    _fullNameController.dispose();
+    _emailController.dispose();
+    _passwordController.dispose();
+    _confirmPasswordController.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
-    final cubit = context.read<AuthCubit>();
+    final cubit = context.read<AuthFormCubit>();
     final colorScheme = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
 
@@ -40,61 +48,88 @@ class _RegisterFormFieldState extends State<RegisterFormField> {
         child: Column(
           children: [
             GlassTextField(
-              controller: _fullNameControl,
-              labelText: 'Full Name',
-              hintText: 'John Doe',
+              controller: _fullNameController,
+              labelText: AppStrings.fullName,
+              hintText: AppStrings.fullNameHint,
               prefixIcon: Icons.person_outline,
               validator: (value) {
                 if (value == null || value.trim().isEmpty) {
-                  return 'Full name is required';
+                  return AppStrings.fullNameRequired;
                 }
                 return null;
               },
             ),
             const SizedBox(height: 16),
             GlassTextField(
-              controller: cubit.emailControl,
-              labelText: 'Email',
-              hintText: 'john@example.com',
+              controller: _emailController,
+              labelText: AppStrings.email,
+              hintText: AppStrings.emailHint,
               prefixIcon: Icons.mail_outline,
               keyboardType: TextInputType.emailAddress,
               validator: (value) {
                 if (value == null || value.trim().isEmpty) {
-                  return 'Email is required';
+                  return AppStrings.emailRequired;
                 }
-                if (!RegExp(r'^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$').hasMatch(value)) {
-                  return 'Enter a valid email address';
+                if (!RegExp(r'^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$')
+                    .hasMatch(value.trim())) {
+                  return AppStrings.enterValidEmail;
                 }
                 return null;
               },
             ),
             const SizedBox(height: 16),
             GlassTextField(
-              controller: cubit.passwordControl,
-              labelText: 'Password',
-              hintText: '••••••••',
+              controller: _passwordController,
+              labelText: AppStrings.password,
+              hintText: AppStrings.passwordHint,
               prefixIcon: Icons.lock_outline,
-              obscureText: true,
+              obscureText: _isPasswordObscured,
+              suffixIcon: IconButton(
+                icon: Icon(
+                  _isPasswordObscured
+                      ? Icons.visibility_outlined
+                      : Icons.visibility_off_outlined,
+                  color: colorScheme.onSurfaceVariant,
+                ),
+                onPressed: () {
+                  setState(() {
+                    _isPasswordObscured = !_isPasswordObscured;
+                  });
+                },
+              ),
               validator: (value) {
                 if (value == null || value.trim().isEmpty) {
-                  return 'Password is required';
+                  return AppStrings.passwordRequired;
                 }
-                if (value.length < 6) {
-                  return 'Password must be at least 6 characters';
+                if (value.length < 8) {
+                  return AppStrings.passwordMinLength;
                 }
                 return null;
               },
             ),
             const SizedBox(height: 16),
             GlassTextField(
-              controller: cubit.confirmPassword,
-              labelText: 'Confirm Password',
-              hintText: '••••••••',
+              controller: _confirmPasswordController,
+              labelText: AppStrings.confirmPassword,
+              hintText: AppStrings.passwordHint,
               prefixIcon: Icons.lock_reset,
-              obscureText: true,
+              obscureText: _isConfirmObscured,
+              suffixIcon: IconButton(
+                icon: Icon(
+                  _isConfirmObscured
+                      ? Icons.visibility_outlined
+                      : Icons.visibility_off_outlined,
+                  color: colorScheme.onSurfaceVariant,
+                ),
+                onPressed: () {
+                  setState(() {
+                    _isConfirmObscured = !_isConfirmObscured;
+                  });
+                },
+              ),
               validator: (value) {
-                if (value != cubit.passwordControl.text) {
-                  return 'Passwords do not match';
+                if (value != _passwordController.text) {
+                  return AppStrings.passwordsDoNotMatch;
                 }
                 return null;
               },
@@ -114,11 +149,12 @@ class _RegisterFormFieldState extends State<RegisterFormField> {
                 Expanded(
                   child: Text.rich(
                     TextSpan(
-                      text: 'I agree to the ',
-                      style: textTheme.labelSmall?.copyWith(color: colorScheme.onSurfaceVariant),
+                      text: AppStrings.iAgreeToThe,
+                      style: textTheme.labelSmall
+                          ?.copyWith(color: colorScheme.onSurfaceVariant),
                       children: [
                         TextSpan(
-                          text: 'Terms and Conditions',
+                          text: AppStrings.termsAndConditions,
                           style: TextStyle(
                             color: colorScheme.primary,
                             fontWeight: FontWeight.bold,
@@ -137,13 +173,17 @@ class _RegisterFormFieldState extends State<RegisterFormField> {
                 if (!_termsAccepted) {
                   ScaffoldMessenger.of(context).showSnackBar(
                     const SnackBar(
-                      content: Text('Please accept the Terms and Conditions'),
+                      content: Text(AppStrings.acceptTermsPrompt),
                     ),
                   );
                   return;
                 }
                 if (_formKey.currentState!.validate()) {
-                  cubit.signUp();
+                  cubit.signUp(
+                    fullName: _fullNameController.text.trim(),
+                    email: _emailController.text.trim(),
+                    password: _passwordController.text,
+                  );
                 }
               },
             ),

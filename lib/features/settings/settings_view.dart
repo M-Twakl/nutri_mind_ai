@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:nutri_mind_ai/core/helpers/theme/theme_cubit.dart';
+import 'package:nutri_mind_ai/core/localization/app_strings.dart';
+import 'package:nutri_mind_ai/features/auth/presentation/cubit/auth_session_cubit.dart';
 
 
 class SettingsScreen extends StatelessWidget {
@@ -21,7 +23,7 @@ class SettingsScreen extends StatelessWidget {
           onPressed: () => context.pop(),
         ),
         title: Text(
-          'Settings',
+          AppStrings.settingsTitle,
           style: theme.textTheme.titleLarge?.copyWith(
             color: colorScheme.onSurface,
           ),
@@ -37,7 +39,7 @@ class SettingsScreen extends StatelessWidget {
             children: [
               // Display Section
               Text(
-                'Display',
+                AppStrings.displaySection,
                 style: theme.textTheme.labelLarge?.copyWith(
                   color: colorScheme.primary,
                   fontWeight: FontWeight.bold,
@@ -48,11 +50,11 @@ class SettingsScreen extends StatelessWidget {
                 margin: EdgeInsets.zero,
                 child: SwitchListTile(
                   title: Text(
-                    'Light Mode',
+                    AppStrings.lightMode,
                     style: theme.textTheme.bodyLarge,
                   ),
                   subtitle: Text(
-                    'Switch to the Wellness-First light theme',
+                    AppStrings.lightModeSubtitle,
                     style: theme.textTheme.bodyMedium?.copyWith(
                       color: colorScheme.onSurfaceVariant,
                     ),
@@ -74,7 +76,7 @@ class SettingsScreen extends StatelessWidget {
 
               // Account Section Placeholder
               Text(
-                'Account',
+                AppStrings.accountSection,
                 style: theme.textTheme.labelLarge?.copyWith(
                   color: colorScheme.primary,
                   fontWeight: FontWeight.bold,
@@ -89,7 +91,7 @@ class SettingsScreen extends StatelessWidget {
                       color: Colors.transparent,
                       child: ListTile(
                         leading: Icon(Icons.person_outline, color: colorScheme.onSurface),
-                        title: Text('Edit Profile', style: theme.textTheme.bodyLarge),
+                        title: Text(AppStrings.editProfile, style: theme.textTheme.bodyLarge),
                         trailing: Icon(Icons.chevron_right, color: colorScheme.onSurfaceVariant),
                         onTap: () {},
                       ),
@@ -100,11 +102,11 @@ class SettingsScreen extends StatelessWidget {
                       child: ListTile(
                         leading: Icon(Icons.logout, color: colorScheme.error),
                         title: Text(
-                            'Log Out',
+                            AppStrings.logOut,
                             style: theme.textTheme.bodyLarge?.copyWith(color: colorScheme.error)
                         ),
                         onTap: () {
-                          // context.read<AuthCubit>().logOut();
+                          context.read<AuthSessionCubit>().logOut();
                         },
                       ),
                     ),
