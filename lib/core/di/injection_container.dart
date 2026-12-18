@@ -6,6 +6,11 @@ import 'package:nutri_mind_ai/features/auth/domain/repositories/auth_repository.
 import 'package:nutri_mind_ai/features/auth/domain/usecases/auth_usecases.dart';
 import 'package:nutri_mind_ai/features/auth/presentation/cubit/auth_form_cubit.dart';
 import 'package:nutri_mind_ai/features/auth/presentation/cubit/auth_session_cubit.dart';
+import 'package:nutri_mind_ai/features/nutrition/data/datasources/nutrition_remote_data_source.dart';
+import 'package:nutri_mind_ai/features/nutrition/data/repositories/nutrition_repository_impl.dart';
+import 'package:nutri_mind_ai/features/nutrition/domain/repositories/nutrition_repository.dart';
+import 'package:nutri_mind_ai/features/nutrition/domain/usecases/nutrition_usecases.dart';
+import 'package:nutri_mind_ai/features/nutrition/presentation/cubit/nutrition_cubit.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 final sl = GetIt.instance;
@@ -52,6 +57,31 @@ Future<void> initDependencies() async {
       signInWithGoogleUseCase: sl(),
       signInWithFacebookUseCase: sl(),
       signInWithMicrosoftUseCase: sl(),
+    ),
+  );
+
+  // Nutrition Data Sources
+  sl.registerLazySingleton<NutritionRemoteDataSource>(
+    () => FirestoreNutritionRemoteDataSource(),
+  );
+
+  // Nutrition Repositories
+  sl.registerLazySingleton<NutritionRepository>(
+    () => NutritionRepositoryImpl(sl()),
+  );
+
+  // Nutrition Use Cases
+  sl.registerLazySingleton(() => LogMealUseCase(sl()));
+  sl.registerLazySingleton(() => DeleteMealUseCase(sl()));
+  sl.registerLazySingleton(() => UpdateTargetsUseCase(sl()));
+
+  // Nutrition Cubits
+  sl.registerLazySingleton<NutritionCubit>(
+    () => NutritionCubit(
+      repository: sl(),
+      logMealUseCase: sl(),
+      deleteMealUseCase: sl(),
+      updateTargetsUseCase: sl(),
     ),
   );
 }

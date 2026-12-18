@@ -1,6 +1,7 @@
 import 'dart:typed_data';
 import 'package:camera/camera.dart';
 import 'package:flutter/material.dart';
+import 'package:nutri_mind_ai/core/localization/app_strings.dart';
 
 class ScannerScreen extends StatefulWidget {
   const ScannerScreen({super.key});
@@ -26,7 +27,7 @@ class _ScannerScreenState extends State<ScannerScreen> {
 
       _controller = CameraController(
         cameras.first,
-        ResolutionPreset.high,
+        ResolutionPreset.medium,
         enableAudio: false,
       );
 
@@ -38,7 +39,12 @@ class _ScannerScreenState extends State<ScannerScreen> {
         });
       }
     } catch (e) {
-      debugPrint("Camera initialization error: $e");
+      debugPrint('Camera initialization error: $e');
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text(AppStrings.cameraPermissionError)),
+        );
+      }
     }
   }
 

@@ -89,7 +89,44 @@ class AppStrings {
   static const String goodMorning = 'Good Morning';
   static const String goodAfternoon = 'Good Afternoon';
   static const String goodEvening = 'Good Evening';
+  static const String fallbackUserName = 'there';
   static const String reachGoalsToday = "Let's reach your goals today.";
   static const String todaysProgress = "Today's Progress";
   static const String scanFood = 'Scan Food';
+  static const String insightOfTheDay = 'Insight of the Day';
+  static const String todaysMeals = "Today's Meals";
+  static const String noMealsLogged =
+      'No meals logged yet today. Scan a meal or add one manually!';
+  static const String addMeal = 'Add Meal';
+  static const String mealName = 'Meal Name';
+  static const String mealNameHint = 'e.g., Grilled Chicken Salad';
+  static const String caloriesLabel = 'Calories (kcal)';
+  static const String proteinLabel = 'Protein (g)';
+  static const String carbsLabel = 'Carbs (g)';
+  static const String fatLabel = 'Fat (g)';
+  static const String saveMeal = 'Save Meal';
+  static const String mealLoggedSuccess = 'Meal logged to today’s tracker!';
+  static const String mealDeleted = 'Meal removed.';
+  static const String weeklyChallenge = 'Weekly Challenge';
+  static const String xpProgress = 'XP Progress';
+
+  // Macro Tips
+  static const String tipLogFirstMeal =
+      'Start your day strong! Log or scan your first meal to track calories and macros.';
+  static const String tipOverCalories =
+      'You have reached your daily calorie target. Focus on hydration and light greens for the rest of the day.';
+  static const String tipNeedProtein =
+      'You are behind on protein today. A handful of almonds, Greek yogurt, or a protein shake will help you hit your goal.';
+  static const String tipNeedCarbs =
+      'Your energy reserves are low—consider complex carbs like oats, quinoa, or fruit.';
+  static const String tipBalanced =
+      'Great balance today! Keep hydrating and stay consistent with your macro goals.';
+
+  // Chat & Scanner
+  static const String messageHint = 'Message NutriMind...';
+  static const String scanMealPrompt = 'Scan my meal and estimate the macros.';
+  static const String confirmAndLogMeal = 'Confirm & Log Meal';
+  static const String mealAlreadyLogged = 'Logged';
+  static const String cameraPermissionError =
+      'Camera access is unavailable. Please grant camera permission in settings.';
 }

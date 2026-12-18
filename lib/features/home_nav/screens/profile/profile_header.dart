@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:nutri_mind_ai/core/helpers/theme/widgets/glass_card.dart';
+import 'package:nutri_mind_ai/features/auth/presentation/cubit/auth_session_cubit.dart';
+import 'package:nutri_mind_ai/features/nutrition/presentation/cubit/nutrition_cubit.dart';
 
 class ProfileHeader extends StatelessWidget {
   const ProfileHeader({super.key});
@@ -8,6 +11,26 @@ class ProfileHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
+    final authState = context.watch<AuthSessionCubit>().state;
+    final nutritionState = context.watch<NutritionCubit>().state;
+
+    final authUser = authState is AuthAuthenticated ? authState.user : null;
+    final profile =
+        nutritionState is NutritionLoaded ? nutritionState.profile : null;
+
+    final displayName = (profile?.displayName.isNotEmpty ?? false)
+        ? profile!.displayName
+        : (authUser?.displayName?.isNotEmpty ?? false)
+            ? authUser!.displayName!
+            : 'NutriMind User';
+
+    final email = (profile?.email.isNotEmpty ?? false)
+        ? profile!.email
+        : (authUser?.email ?? '');
+
+    final level = profile?.level ?? 1;
+    final xpInLevel = profile?.xpInCurrentLevel ?? 0;
+    final xpTarget = profile?.xpForNextLevel ?? 500;
 
     return GlassCard(
       child: Column(
@@ -50,9 +73,8 @@ class ProfileHeader extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 16),
-          // قمنا بربط الاسم بالبيانات الحقيقية للمستخدم
           Text(
-            'Mohamed Twakl',
+            displayName,
             style: textTheme.headlineMedium?.copyWith(
               color: colorScheme.onSurface,
               fontWeight: FontWeight.bold,
@@ -60,7 +82,7 @@ class ProfileHeader extends StatelessWidget {
           ),
           const SizedBox(height: 4),
           Text(
-            'mohamedtwaklelbazz@gmail.com',
+            email,
             style: textTheme.bodyMedium?.copyWith(
               color: colorScheme.onSurfaceVariant,
             ),
@@ -69,14 +91,22 @@ class ProfileHeader extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text('Level 12 Explorer', style: textTheme.labelMedium?.copyWith(color: colorScheme.primary)),
-              Text('2400 / 3000 XP', style: textTheme.labelSmall?.copyWith(color: colorScheme.onSurfaceVariant)),
+              Text(
+                'Level $level Explorer',
+                style:
+                    textTheme.labelMedium?.copyWith(color: colorScheme.primary),
+              ),
+              Text(
+                '$xpInLevel / $xpTarget XP',
+                style: textTheme.labelSmall
+                    ?.copyWith(color: colorScheme.onSurfaceVariant),
+              ),
             ],
           ),
           const SizedBox(height: 8),
           LinearProgressIndicator(
-            value: 2400 / 3000,
-            backgroundColor: colorScheme.surfaceVariant,
+            value: xpTarget <= 0 ? 0.0 : (xpInLevel / xpTarget).clamp(0.0, 1.0),
+            backgroundColor: colorScheme.surface,
             color: colorScheme.primary,
             minHeight: 8,
             borderRadius: BorderRadius.circular(4),

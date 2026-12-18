@@ -1,9 +1,14 @@
 import 'dart:ui';
-
 import 'package:flutter/material.dart';
+import 'package:nutri_mind_ai/core/localization/app_strings.dart';
 
 class AITipCard extends StatelessWidget {
-  const AITipCard({super.key});
+  final String tip;
+
+  const AITipCard({
+    super.key,
+    this.tip = AppStrings.tipLogFirstMeal,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -17,9 +22,11 @@ class AITipCard extends StatelessWidget {
         child: Container(
           padding: const EdgeInsets.all(20),
           decoration: BoxDecoration(
-            color: colorScheme.surface.withOpacity(0.5),
+            color: colorScheme.surfaceContainerHighest.withValues(alpha: 0.6),
             borderRadius: BorderRadius.circular(24),
-            border: Border.all(color: Colors.white.withOpacity(0.05)),
+            border: Border.all(
+              color: colorScheme.outlineVariant.withValues(alpha: 0.35),
+            ),
           ),
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -33,7 +40,9 @@ class AITipCard extends StatelessWidget {
                     image: AssetImage('assets/images/vibe.png'),
                     fit: BoxFit.cover,
                   ),
-                  border: Border.all(color: Colors.white.withOpacity(0.1)),
+                  border: Border.all(
+                    color: colorScheme.outlineVariant.withValues(alpha: 0.35),
+                  ),
                 ),
               ),
               const SizedBox(width: 16),
@@ -50,7 +59,7 @@ class AITipCard extends StatelessWidget {
                         ),
                         const SizedBox(width: 6),
                         Text(
-                          'Insight of the Day',
+                          AppStrings.insightOfTheDay,
                           style: textTheme.labelMedium?.copyWith(
                             color: colorScheme.primary,
                             fontWeight: FontWeight.bold,
@@ -60,7 +69,7 @@ class AITipCard extends StatelessWidget {
                     ),
                     const SizedBox(height: 8),
                     Text(
-                      "You're slightly behind on protein today! A quick handful of almonds or a protein shake will help you hit your goal.",
+                      tip,
                       style: textTheme.bodyMedium?.copyWith(
                         color: colorScheme.onSurfaceVariant,
                         height: 1.5,

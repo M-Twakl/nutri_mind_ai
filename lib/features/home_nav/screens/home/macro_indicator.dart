@@ -24,7 +24,7 @@ class MacroIndicator extends StatelessWidget {
         ),
         const SizedBox(height: 8),
         LinearProgressIndicator(
-          value: current / total,
+          value: total <= 0 ? 0.0 : (current / total).clamp(0.0, 1.0),
           backgroundColor: colorScheme.surface,
           color: color,
           minHeight: 8,
