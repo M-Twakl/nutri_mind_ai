@@ -18,7 +18,7 @@ class ProfileScreen extends StatelessWidget {
       backgroundColor: colorScheme.background,
       body: ListView(
         padding: const EdgeInsets.only(
-          top: 100,
+          top: 16,
           bottom: 120,
           left: 16,
           right: 16,

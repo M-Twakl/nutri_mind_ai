@@ -155,6 +155,7 @@ class NutritionCubit extends Cubit<NutritionState> {
 
   Future<bool> updateProfileDetails({
     String? displayName,
+    String? photoUrl,
     UserMeasurements? measurements,
     UserPreferences? preferences,
   }) async {
@@ -164,6 +165,7 @@ class NutritionCubit extends Cubit<NutritionState> {
     final result = await _repository.updateProfileDetails(
       uid: uid,
       displayName: displayName,
+      photoUrl: photoUrl,
       measurements: measurements,
       preferences: preferences,
     );

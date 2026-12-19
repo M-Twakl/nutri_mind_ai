@@ -40,80 +40,18 @@ class _LoginFormFieldState extends State<LoginFormField> {
   }
 
   Future<void> _showForgotPasswordDialog() async {
-    final resetEmailController = TextEditingController(
-      text: _emailController.text.trim(),
-    );
-    final dialogFormKey = GlobalKey<FormState>();
-    final colorScheme = Theme.of(context).colorScheme;
-    final textTheme = Theme.of(context).textTheme;
     final authFormCubit = context.read<AuthFormCubit>();
-
-    await showDialog<void>(
+    final email = await showDialog<String>(
       context: context,
-      builder: (dialogContext) {
-        return AlertDialog(
-          backgroundColor: colorScheme.surfaceContainer,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(24),
-            side: BorderSide(
-              color: colorScheme.outlineVariant.withValues(alpha: 0.4),
-            ),
-          ),
-          title: Text(
-            AppStrings.resetPasswordTitle,
-            style: textTheme.titleLarge?.copyWith(
-              color: colorScheme.onSurface,
-              fontWeight: FontWeight.bold,
-            ),
-          ),
-          content: Form(
-            key: dialogFormKey,
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  AppStrings.resetPasswordSubtitle,
-                  style: textTheme.bodyMedium?.copyWith(
-                    color: colorScheme.onSurfaceVariant,
-                  ),
-                ),
-                const SizedBox(height: 16),
-                GlassTextField(
-                  controller: resetEmailController,
-                  labelText: AppStrings.emailAddress,
-                  hintText: AppStrings.enterEmail,
-                  prefixIcon: Icons.email_outlined,
-                  keyboardType: TextInputType.emailAddress,
-                  validator: _validateEmail,
-                ),
-              ],
-            ),
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.of(dialogContext).pop(),
-              child: Text(
-                AppStrings.cancel,
-                style: TextStyle(color: colorScheme.onSurfaceVariant),
-              ),
-            ),
-            ElevatedButton(
-              onPressed: () {
-                if (dialogFormKey.currentState!.validate()) {
-                  final email = resetEmailController.text.trim();
-                  Navigator.of(dialogContext).pop();
-                  authFormCubit.resetPassword(email);
-                }
-              },
-              child: const Text(AppStrings.sendResetLink),
-            ),
-          ],
-        );
-      },
+      builder: (_) => _ForgotPasswordDialog(
+        initialEmail: _emailController.text.trim(),
+        validator: _validateEmail,
+      ),
     );
 
-    resetEmailController.dispose();
+    if (email != null && email.isNotEmpty) {
+      authFormCubit.resetPassword(email);
+    }
   }
 
   @override
@@ -198,6 +136,107 @@ class _LoginFormFieldState extends State<LoginFormField> {
           ],
         ),
       ),
+    );
+  }
+}
+
+class _ForgotPasswordDialog extends StatefulWidget {
+  final String initialEmail;
+  final String? Function(String?) validator;
+
+  const _ForgotPasswordDialog({
+    required this.initialEmail,
+    required this.validator,
+  });
+
+  @override
+  State<_ForgotPasswordDialog> createState() => _ForgotPasswordDialogState();
+}
+
+class _ForgotPasswordDialogState extends State<_ForgotPasswordDialog> {
+  final _formKey = GlobalKey<FormState>();
+  late final TextEditingController _emailController;
+
+  @override
+  void initState() {
+    super.initState();
+    _emailController = TextEditingController(text: widget.initialEmail);
+  }
+
+  @override
+  void dispose() {
+    _emailController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
+    final textTheme = Theme.of(context).textTheme;
+
+    return AlertDialog(
+      backgroundColor: colorScheme.surfaceContainer,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(24),
+        side: BorderSide(
+          color: colorScheme.outlineVariant.withValues(alpha: 0.4),
+        ),
+      ),
+      title: Text(
+        AppStrings.resetPasswordTitle,
+        style: textTheme.titleLarge?.copyWith(
+          color: colorScheme.onSurface,
+          fontWeight: FontWeight.bold,
+        ),
+      ),
+      content: SingleChildScrollView(
+        child: Form(
+          key: _formKey,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                AppStrings.resetPasswordSubtitle,
+                style: textTheme.bodyMedium?.copyWith(
+                  color: colorScheme.onSurfaceVariant,
+                ),
+              ),
+              const SizedBox(height: 16),
+              GlassTextField(
+                controller: _emailController,
+                labelText: AppStrings.emailAddress,
+                hintText: AppStrings.enterEmail,
+                prefixIcon: Icons.email_outlined,
+                keyboardType: TextInputType.emailAddress,
+                validator: widget.validator,
+              ),
+            ],
+          ),
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () {
+            FocusScope.of(context).unfocus();
+            Navigator.of(context).pop();
+          },
+          child: Text(
+            AppStrings.cancel,
+            style: TextStyle(color: colorScheme.onSurfaceVariant),
+          ),
+        ),
+        ElevatedButton(
+          onPressed: () {
+            if (_formKey.currentState!.validate()) {
+              final email = _emailController.text.trim();
+              FocusScope.of(context).unfocus();
+              Navigator.of(context).pop(email);
+            }
+          },
+          child: const Text(AppStrings.sendResetLink),
+        ),
+      ],
     );
   }
 }

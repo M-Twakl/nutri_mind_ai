@@ -4,6 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:nutri_mind_ai/core/localization/app_strings.dart';
 import 'package:nutri_mind_ai/features/challenges/presentation/cubit/challenges_cubit.dart';
+import 'package:nutri_mind_ai/features/home_nav/screens/profile/profile_header.dart';
 import 'package:nutri_mind_ai/features/nutrition/presentation/cubit/nutrition_cubit.dart';
 
 class HomeNav extends StatelessWidget {
@@ -36,6 +37,7 @@ class HomeNav extends StatelessWidget {
 
     showModalBottomSheet<void>(
       context: context,
+      useRootNavigator: true,
       isScrollControlled: true,
       backgroundColor: colorScheme.surfaceContainer,
       shape: const RoundedRectangleBorder(
@@ -174,6 +176,7 @@ class HomeNav extends StatelessWidget {
 
     showModalBottomSheet<void>(
       context: context,
+      useRootNavigator: true,
       backgroundColor: colorScheme.surfaceContainer,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
@@ -223,7 +226,7 @@ class HomeNav extends StatelessWidget {
     return Scaffold(
       backgroundColor: colorScheme.surface,
       extendBody: true,
-      extendBodyBehindAppBar: true,
+      extendBodyBehindAppBar: false,
       appBar: _buildGlobalGlassAppBar(context),
       body: navigationShell,
       bottomNavigationBar: _buildGlassBottomNav(context),
@@ -252,16 +255,22 @@ class HomeNav extends StatelessWidget {
             child: SafeArea(
               child: Row(
                 children: [
-                  Container(
-                    width: 32,
-                    height: 32,
-                    decoration: const BoxDecoration(
-                      shape: BoxShape.circle,
-                      image: DecorationImage(
-                        image: AssetImage('assets/images/profile.png'),
-                        fit: BoxFit.cover,
-                      ),
-                    ),
+                  BlocBuilder<NutritionCubit, NutritionState>(
+                    builder: (context, state) {
+                      final photoUrl =
+                          state is NutritionLoaded ? state.profile.photoUrl : null;
+                      return Container(
+                        width: 32,
+                        height: 32,
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          image: DecorationImage(
+                            image: resolveUserAvatarProvider(photoUrl),
+                            fit: BoxFit.cover,
+                          ),
+                        ),
+                      );
+                    },
                   ),
                   const SizedBox(width: 12),
                   Text(

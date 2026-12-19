@@ -20,126 +20,12 @@ class HomeScreen extends StatelessWidget {
     return AppStrings.goodEvening;
   }
 
-  Future<void> _showAddMealDialog(BuildContext context) async {
-    final nameCtrl = TextEditingController();
-    final calCtrl = TextEditingController();
-    final protCtrl = TextEditingController(text: '0');
-    final carbCtrl = TextEditingController(text: '0');
-    final fatCtrl = TextEditingController(text: '0');
-    final formKey = GlobalKey<FormState>();
-    final nutritionCubit = context.read<NutritionCubit>();
+  Future<void> _showAddMealDialog(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
-
-    await showDialog<void>(
+    return showDialog<void>(
       context: context,
-      builder: (dialogContext) {
-        return AlertDialog(
-          backgroundColor: colorScheme.surfaceContainer,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(24),
-          ),
-          title: const Text(AppStrings.addMeal),
-          content: Form(
-            key: formKey,
-            child: SingleChildScrollView(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  TextFormField(
-                    controller: nameCtrl,
-                    decoration: const InputDecoration(
-                      labelText: AppStrings.mealName,
-                      hintText: AppStrings.mealNameHint,
-                    ),
-                    validator: (v) =>
-                        (v == null || v.trim().isEmpty) ? 'Required' : null,
-                  ),
-                  const SizedBox(height: 12),
-                  TextFormField(
-                    controller: calCtrl,
-                    keyboardType: TextInputType.number,
-                    decoration: const InputDecoration(
-                      labelText: AppStrings.caloriesLabel,
-                    ),
-                    validator: (v) =>
-                        (int.tryParse(v ?? '') == null) ? 'Enter a number' : null,
-                  ),
-                  const SizedBox(height: 12),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: TextFormField(
-                          controller: protCtrl,
-                          keyboardType: TextInputType.number,
-                          decoration: const InputDecoration(
-                            labelText: AppStrings.proteinLabel,
-                          ),
-                        ),
-                      ),
-                      const SizedBox(width: 8),
-                      Expanded(
-                        child: TextFormField(
-                          controller: carbCtrl,
-                          keyboardType: TextInputType.number,
-                          decoration: const InputDecoration(
-                            labelText: AppStrings.carbsLabel,
-                          ),
-                        ),
-                      ),
-                      const SizedBox(width: 8),
-                      Expanded(
-                        child: TextFormField(
-                          controller: fatCtrl,
-                          keyboardType: TextInputType.number,
-                          decoration: const InputDecoration(
-                            labelText: AppStrings.fatLabel,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ],
-              ),
-            ),
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.of(dialogContext).pop(),
-              child: const Text(AppStrings.cancel),
-            ),
-            ElevatedButton(
-              onPressed: () async {
-                if (!formKey.currentState!.validate()) return;
-                final meal = MealLog(
-                  id: '',
-                  name: nameCtrl.text.trim(),
-                  calories: int.tryParse(calCtrl.text.trim()) ?? 0,
-                  proteinG: int.tryParse(protCtrl.text.trim()) ?? 0,
-                  carbsG: int.tryParse(carbCtrl.text.trim()) ?? 0,
-                  fatG: int.tryParse(fatCtrl.text.trim()) ?? 0,
-                  source: 'manual',
-                  createdAt: DateTime.now(),
-                );
-                Navigator.of(dialogContext).pop();
-                final ok = await nutritionCubit.logMeal(meal);
-                if (context.mounted && ok) {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(content: Text(AppStrings.mealLoggedSuccess)),
-                  );
-                }
-              },
-              child: const Text(AppStrings.saveMeal),
-            ),
-          ],
-        );
-      },
+      builder: (_) => _AddMealDialog(backgroundColor: colorScheme.surfaceContainer),
     );
-
-    nameCtrl.dispose();
-    calCtrl.dispose();
-    protCtrl.dispose();
-    carbCtrl.dispose();
-    fatCtrl.dispose();
   }
 
   @override
@@ -173,7 +59,7 @@ class HomeScreen extends StatelessWidget {
 
           return ListView(
             padding: const EdgeInsets.only(
-              top: 100,
+              top: 16,
               bottom: 120,
               left: 16,
               right: 16,
@@ -311,6 +197,143 @@ class HomeScreen extends StatelessWidget {
           );
         },
       ),
+    );
+  }
+}
+
+class _AddMealDialog extends StatefulWidget {
+  final Color backgroundColor;
+
+  const _AddMealDialog({required this.backgroundColor});
+
+  @override
+  State<_AddMealDialog> createState() => _AddMealDialogState();
+}
+
+class _AddMealDialogState extends State<_AddMealDialog> {
+  final _formKey = GlobalKey<FormState>();
+  final _nameCtrl = TextEditingController();
+  final _calCtrl = TextEditingController();
+  final _protCtrl = TextEditingController(text: '0');
+  final _carbCtrl = TextEditingController(text: '0');
+  final _fatCtrl = TextEditingController(text: '0');
+
+  @override
+  void dispose() {
+    _nameCtrl.dispose();
+    _calCtrl.dispose();
+    _protCtrl.dispose();
+    _carbCtrl.dispose();
+    _fatCtrl.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      backgroundColor: widget.backgroundColor,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(24),
+      ),
+      title: const Text(AppStrings.addMeal),
+      content: Form(
+        key: _formKey,
+        child: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              TextFormField(
+                controller: _nameCtrl,
+                decoration: const InputDecoration(
+                  labelText: AppStrings.mealName,
+                  hintText: AppStrings.mealNameHint,
+                ),
+                validator: (v) =>
+                    (v == null || v.trim().isEmpty) ? 'Required' : null,
+              ),
+              const SizedBox(height: 12),
+              TextFormField(
+                controller: _calCtrl,
+                keyboardType: TextInputType.number,
+                decoration: const InputDecoration(
+                  labelText: AppStrings.caloriesLabel,
+                ),
+                validator: (v) =>
+                    (int.tryParse(v ?? '') == null) ? 'Enter a number' : null,
+              ),
+              const SizedBox(height: 12),
+              Row(
+                children: [
+                  Expanded(
+                    child: TextFormField(
+                      controller: _protCtrl,
+                      keyboardType: TextInputType.number,
+                      decoration: const InputDecoration(
+                        labelText: AppStrings.proteinLabel,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: TextFormField(
+                      controller: _carbCtrl,
+                      keyboardType: TextInputType.number,
+                      decoration: const InputDecoration(
+                        labelText: AppStrings.carbsLabel,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: TextFormField(
+                      controller: _fatCtrl,
+                      keyboardType: TextInputType.number,
+                      decoration: const InputDecoration(
+                        labelText: AppStrings.fatLabel,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () {
+            FocusScope.of(context).unfocus();
+            Navigator.of(context).pop();
+          },
+          child: const Text(AppStrings.cancel),
+        ),
+        ElevatedButton(
+          onPressed: () async {
+            if (!_formKey.currentState!.validate()) return;
+            final meal = MealLog(
+              id: '',
+              name: _nameCtrl.text.trim(),
+              calories: int.tryParse(_calCtrl.text.trim()) ?? 0,
+              proteinG: int.tryParse(_protCtrl.text.trim()) ?? 0,
+              carbsG: int.tryParse(_carbCtrl.text.trim()) ?? 0,
+              fatG: int.tryParse(_fatCtrl.text.trim()) ?? 0,
+              source: 'manual',
+              createdAt: DateTime.now(),
+            );
+            final cubit = context.read<NutritionCubit>();
+            final messenger = ScaffoldMessenger.of(context);
+            FocusScope.of(context).unfocus();
+            Navigator.of(context).pop();
+            final ok = await cubit.logMeal(meal);
+            if (ok) {
+              messenger.showSnackBar(
+                const SnackBar(content: Text(AppStrings.mealLoggedSuccess)),
+              );
+            }
+          },
+          child: const Text(AppStrings.saveMeal),
+        ),
+      ],
     );
   }
 }

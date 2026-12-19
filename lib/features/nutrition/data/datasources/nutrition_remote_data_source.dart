@@ -33,6 +33,7 @@ abstract class NutritionRemoteDataSource {
   Future<void> updateProfileDetails({
     required String uid,
     String? displayName,
+    String? photoUrl,
     UserMeasurements? measurements,
     UserPreferences? preferences,
   });
@@ -101,6 +102,10 @@ class FirestoreNutritionRemoteDataSource implements NutritionRemoteDataSource {
         preferences: UserPreferences.fromMap(
           data['preferences'] as Map<String, dynamic>?,
         ),
+        loggedDates: (data['loggedDates'] as List<dynamic>?)
+                ?.map((e) => e.toString())
+                .toList() ??
+            const [],
         xp: xp,
         level: (xp ~/ 500) + 1,
       );
@@ -225,6 +230,7 @@ class FirestoreNutritionRemoteDataSource implements NutritionRemoteDataSource {
         {
           'xp': prevXp + 25,
           'level': ((prevXp + 25) ~/ 500) + 1,
+          'loggedDates': FieldValue.arrayUnion([dateKey]),
         },
         SetOptions(merge: true),
       );
@@ -295,11 +301,13 @@ class FirestoreNutritionRemoteDataSource implements NutritionRemoteDataSource {
   Future<void> updateProfileDetails({
     required String uid,
     String? displayName,
+    String? photoUrl,
     UserMeasurements? measurements,
     UserPreferences? preferences,
   }) async {
     final payload = <String, dynamic>{};
     if (displayName != null) payload['displayName'] = displayName.trim();
+    if (photoUrl != null) payload['photoUrl'] = photoUrl;
     if (measurements != null) payload['measurements'] = measurements.toMap();
     if (preferences != null) payload['preferences'] = preferences.toMap();
     if (payload.isEmpty) return;

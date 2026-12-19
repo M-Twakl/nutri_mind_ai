@@ -95,6 +95,7 @@ class NutritionRepositoryImpl implements NutritionRepository {
   Future<Either<Failure, void>> updateProfileDetails({
     required String uid,
     String? displayName,
+    String? photoUrl,
     UserMeasurements? measurements,
     UserPreferences? preferences,
   }) async {
@@ -102,6 +103,7 @@ class NutritionRepositoryImpl implements NutritionRepository {
       await _remoteDataSource.updateProfileDetails(
         uid: uid,
         displayName: displayName,
+        photoUrl: photoUrl,
         measurements: measurements,
         preferences: preferences,
       );

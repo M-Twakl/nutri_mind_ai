@@ -80,6 +80,14 @@ class AppStrings {
   static const String lightModeSubtitle = 'Switch to the Wellness-First light theme';
   static const String accountSection = 'Account';
   static const String editProfile = 'Edit Profile';
+  static const String changePassword = 'Change Password';
+  static const String changePasswordSubtitle =
+      'Enter your current password and choose a new password.';
+  static const String currentPassword = 'Current Password';
+  static const String newPassword = 'New Password';
+  static const String passwordUpdated = 'Password updated successfully!';
+  static const String passwordChangeUnavailable =
+      'Password change is only available for email/password accounts.';
   static const String logoutConfirmTitle = 'Log Out';
   static const String logoutConfirmBody =
       'Are you sure you want to log out of NutriMind AI?';

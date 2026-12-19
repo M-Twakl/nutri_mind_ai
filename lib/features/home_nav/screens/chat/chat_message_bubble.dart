@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_markdown_plus/flutter_markdown_plus.dart';
 import 'package:nutri_mind_ai/core/localization/app_strings.dart';
 import 'package:nutri_mind_ai/features/home_nav/screens/chat/controller/chat_cubit.dart';
+import 'package:nutri_mind_ai/features/home_nav/screens/profile/profile_header.dart';
 import 'package:nutri_mind_ai/features/nutrition/domain/entities/nutrition_entities.dart';
 import 'package:nutri_mind_ai/features/nutrition/presentation/cubit/nutrition_cubit.dart';
 import 'package:nutri_mind_ai/models/chat_message.dart';
@@ -165,14 +166,19 @@ class ChatMessageBubble extends StatelessWidget {
 
   Widget _buildUserAvatar(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
+    final nutritionState = context.watch<NutritionCubit>().state;
+    final photoUrl = nutritionState is NutritionLoaded
+        ? nutritionState.profile.photoUrl
+        : null;
+
     return Container(
       width: 32,
       height: 32,
       decoration: BoxDecoration(
         shape: BoxShape.circle,
         border: Border.all(color: colorScheme.primary.withValues(alpha: 0.3)),
-        image: const DecorationImage(
-          image: AssetImage('assets/images/profile.png'),
+        image: DecorationImage(
+          image: resolveUserAvatarProvider(photoUrl),
           fit: BoxFit.cover,
         ),
       ),

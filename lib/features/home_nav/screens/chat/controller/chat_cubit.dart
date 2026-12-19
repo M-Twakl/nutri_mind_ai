@@ -10,7 +10,7 @@ import 'package:nutri_mind_ai/models/chat_message.dart';
 part 'chat_state.dart';
 
 class ChatCubit extends Cubit<ChatState> {
-  static const String geminiModel = 'gemini-2.5-flash';
+  static const String geminiModel = 'gemini-3.5-flash-lite';
   static final _apiKey = dotenv.env['GEMINI_API_KEY'] ?? '';
 
   late final GenerativeModel _model;
@@ -28,8 +28,12 @@ class ChatCubit extends Cubit<ChatState> {
       model: geminiModel,
       apiKey: _apiKey,
       systemInstruction: Content.system(
-        'You are NutriMind, a helpful, encouraging, and expert AI nutrition assistant. '
-        'Keep answers concise, use markdown formatting for readability, and focus on health and diet.',
+        'You are NutriMind, the AI nutrition and wellness coach inside the NutriMind AI app. '
+        'Your role is to help users track daily calories and macronutrients (Protein, Carbs, Fat), '
+        'suggest balanced meals and recipes, support hydration and healthy habits, and encourage them in their nutrition challenges. '
+        'When a user describes a meal, estimate its calories and macros clearly so they can log it. '
+        'Keep responses concise, practical, and formatted with Markdown (bullet points and bold macro values). '
+        'Remind users to consult a healthcare professional for medical or clinical dietary conditions.',
       ),
     );
 

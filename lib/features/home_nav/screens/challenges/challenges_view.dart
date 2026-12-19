@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:nutri_mind_ai/core/localization/app_strings.dart';
+import 'package:nutri_mind_ai/features/auth/presentation/cubit/auth_session_cubit.dart';
 import 'package:nutri_mind_ai/features/challenges/domain/entities/challenge_entity.dart';
 import 'package:nutri_mind_ai/features/challenges/presentation/cubit/challenges_cubit.dart';
 
@@ -13,6 +14,20 @@ class ChallengesScreen extends StatefulWidget {
 
 class _ChallengesScreenState extends State<ChallengesScreen> {
   int _selectedTabIndex = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      final challengesCubit = context.read<ChallengesCubit>();
+      final authState = context.read<AuthSessionCubit>().state;
+      if (challengesCubit.state is ChallengesInitial &&
+          authState is AuthAuthenticated) {
+        challengesCubit.startWatching(authState.user.uid);
+      }
+    });
+  }
 
   IconData _categoryIcon(String category) {
     switch (category) {
@@ -55,9 +70,28 @@ class _ChallengesScreenState extends State<ChallengesScreen> {
             return Center(
               child: Padding(
                 padding: const EdgeInsets.all(24),
-                child: Text(
-                  state.message,
-                  style: textTheme.bodyMedium?.copyWith(color: colorScheme.error),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      state.message,
+                      textAlign: TextAlign.center,
+                      style: textTheme.bodyMedium
+                          ?.copyWith(color: colorScheme.error),
+                    ),
+                    const SizedBox(height: 12),
+                    ElevatedButton(
+                      onPressed: () {
+                        final authState = context.read<AuthSessionCubit>().state;
+                        if (authState is AuthAuthenticated) {
+                          context
+                              .read<ChallengesCubit>()
+                              .startWatching(authState.user.uid);
+                        }
+                      },
+                      child: const Text('Retry'),
+                    ),
+                  ],
                 ),
               ),
             );
@@ -70,7 +104,7 @@ class _ChallengesScreenState extends State<ChallengesScreen> {
 
           return ListView(
             padding: const EdgeInsets.only(
-              top: 100,
+              top: 16,
               bottom: 120,
               left: 16,
               right: 16,

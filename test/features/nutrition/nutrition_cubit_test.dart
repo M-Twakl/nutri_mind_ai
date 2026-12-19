@@ -66,6 +66,16 @@ class FakeNutritionRepository implements NutritionRepository {
     return const Right(null);
   }
 
+  @override
+  Future<Either<Failure, void>> updateProfileDetails({
+    required String uid,
+    String? displayName,
+    String? photoUrl,
+    UserMeasurements? measurements,
+    UserPreferences? preferences,
+  }) async =>
+      const Right(null);
+
   Future<void> dispose() async {
     await _profileCtrl.close();
     await _dailyCtrl.close();

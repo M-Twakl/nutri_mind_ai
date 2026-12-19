@@ -1,6 +1,8 @@
 import 'dart:async';
+import 'package:dartz/dartz.dart';
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:nutri_mind_ai/core/error/failures.dart';
 import 'package:nutri_mind_ai/features/challenges/domain/entities/challenge_entity.dart';
 import 'package:nutri_mind_ai/features/challenges/domain/repositories/challenges_repository.dart';
 import 'package:nutri_mind_ai/features/challenges/domain/usecases/challenges_usecases.dart';
@@ -32,12 +34,22 @@ class ChallengesCubit extends Cubit<ChallengesState> {
     _activeUid = uid;
     emit(const ChallengesLoading());
 
-    await _repository.ensureSeedChallenges();
-
     await _subscription?.cancel();
     _subscription = _repository.watchChallenges(uid).listen(
       (challenges) => emit(ChallengesLoaded(challenges)),
       onError: (Object e) => emit(ChallengesError(e.toString())),
+    );
+
+    // Seed starter challenges without blocking the live stream.
+    unawaited(
+      _repository
+          .ensureSeedChallenges()
+          .timeout(
+            const Duration(seconds: 8),
+            onTimeout: () => const Left<Failure, void>(
+              ServerFailure('Seed timeout'),
+            ),
+          ),
     );
   }
 

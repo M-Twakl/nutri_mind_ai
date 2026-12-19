@@ -181,6 +181,7 @@ class UserNutritionProfile extends Equatable {
   final NutritionTargets targets;
   final UserMeasurements measurements;
   final UserPreferences preferences;
+  final List<String> loggedDates;
   final int xp;
   final int level;
 
@@ -192,6 +193,7 @@ class UserNutritionProfile extends Equatable {
     this.targets = const NutritionTargets(),
     this.measurements = const UserMeasurements(),
     this.preferences = const UserPreferences(),
+    this.loggedDates = const [],
     this.xp = 0,
     this.level = 1,
   });
@@ -208,6 +210,7 @@ class UserNutritionProfile extends Equatable {
         targets,
         measurements,
         preferences,
+        loggedDates,
         xp,
         level,
       ];

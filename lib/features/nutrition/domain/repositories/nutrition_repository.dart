@@ -34,6 +34,7 @@ abstract class NutritionRepository {
   Future<Either<Failure, void>> updateProfileDetails({
     required String uid,
     String? displayName,
+    String? photoUrl,
     UserMeasurements? measurements,
     UserPreferences? preferences,
   });

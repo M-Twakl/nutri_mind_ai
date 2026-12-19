@@ -65,7 +65,8 @@ class ProgressCard extends StatelessWidget {
                       child: CircularProgressIndicator(
                         value: progressValue,
                         strokeWidth: 10,
-                        backgroundColor: colorScheme.surface,
+                        backgroundColor:
+                            colorScheme.primary.withValues(alpha: 0.12),
                         color: colorScheme.primary,
                         strokeCap: StrokeCap.round,
                       ),

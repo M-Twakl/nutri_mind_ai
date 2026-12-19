@@ -76,8 +76,8 @@ class _ChatScreenState extends State<AiChatScreen> {
               ListView.builder(
                 controller: _scrollController,
                 padding: const EdgeInsets.only(
-                  top: 100,
-                  bottom: 180,
+                  top: 16,
+                  bottom: 240,
                   left: 16,
                   right: 16,
                 ),

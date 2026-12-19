@@ -79,9 +79,12 @@ class AppTheme {
     onBackground: Color(0xFF141D1A),
     surface: Color(0xFFF2FCF6),
     onSurface: Color(0xFF141D1A),
+    surfaceContainer: Color(0xFFFFFFFF),
+    surfaceContainerHighest: Color(0xFFFFFFFF),
     surfaceVariant: Color(0xFFDBE5E0),
     onSurfaceVariant: Color(0xFF3E4942),
     outline: Color(0xFF6E7A71),
+    outlineVariant: Color(0xFFD5DFDA),
   );
 
   static ThemeData get lightTheme {

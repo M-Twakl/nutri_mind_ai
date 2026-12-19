@@ -1,12 +1,56 @@
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:nutri_mind_ai/core/helpers/theme/widgets/glass_card.dart';
+import 'package:nutri_mind_ai/core/localization/app_strings.dart';
 import 'package:nutri_mind_ai/features/auth/presentation/cubit/auth_session_cubit.dart';
-import 'package:nutri_mind_ai/features/home_nav/screens/profile/profile_sheets.dart';
 import 'package:nutri_mind_ai/features/nutrition/presentation/cubit/nutrition_cubit.dart';
+
+ImageProvider resolveUserAvatarProvider(String? photoUrl) {
+  if (photoUrl != null && photoUrl.startsWith('data:image')) {
+    try {
+      final commaIndex = photoUrl.indexOf(',');
+      if (commaIndex != -1) {
+        final bytes = base64Decode(photoUrl.substring(commaIndex + 1));
+        return MemoryImage(bytes);
+      }
+    } catch (_) {
+      // Fallback to default asset on malformed base64.
+    }
+  } else if (photoUrl != null && photoUrl.startsWith('http')) {
+    return NetworkImage(photoUrl);
+  }
+  return const AssetImage('assets/images/profile.png');
+}
 
 class ProfileHeader extends StatelessWidget {
   const ProfileHeader({super.key});
+
+  Future<void> _pickAndSavePhoto(BuildContext context) async {
+    final picker = ImagePicker();
+    final picked = await picker.pickImage(
+      source: ImageSource.gallery,
+      maxWidth: 400,
+      imageQuality: 75,
+    );
+    if (picked == null || !context.mounted) return;
+
+    final bytes = await picked.readAsBytes();
+    final dataUri = 'data:image/jpeg;base64,${base64Encode(bytes)}';
+    if (!context.mounted) return;
+
+    final ok = await context
+        .read<NutritionCubit>()
+        .updateProfileDetails(photoUrl: dataUri);
+
+    if (context.mounted && ok) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text(AppStrings.profileUpdated)),
+      );
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -29,6 +73,7 @@ class ProfileHeader extends StatelessWidget {
         ? profile!.email
         : (authUser?.email ?? '');
 
+    final photoUrl = profile?.photoUrl ?? authUser?.photoUrl;
     final level = profile?.level ?? 1;
     final xpInLevel = profile?.xpInCurrentLevel ?? 0;
     final xpTarget = profile?.xpForNextLevel ?? 500;
@@ -52,17 +97,17 @@ class ProfileHeader extends StatelessWidget {
                   ),
                 ),
                 child: Container(
-                  decoration: const BoxDecoration(
+                  decoration: BoxDecoration(
                     shape: BoxShape.circle,
                     image: DecorationImage(
-                      image: AssetImage('assets/images/profile.png'),
+                      image: resolveUserAvatarProvider(photoUrl),
                       fit: BoxFit.cover,
                     ),
                   ),
                 ),
               ),
               GestureDetector(
-                onTap: () => showEditProfileSheet(context),
+                onTap: () => _pickAndSavePhoto(context),
                 child: Container(
                   width: 32,
                   height: 32,
@@ -110,7 +155,7 @@ class ProfileHeader extends StatelessWidget {
           const SizedBox(height: 8),
           LinearProgressIndicator(
             value: xpTarget <= 0 ? 0.0 : (xpInLevel / xpTarget).clamp(0.0, 1.0),
-            backgroundColor: colorScheme.surface,
+            backgroundColor: colorScheme.primary.withValues(alpha: 0.15),
             color: colorScheme.primary,
             minHeight: 8,
             borderRadius: BorderRadius.circular(4),

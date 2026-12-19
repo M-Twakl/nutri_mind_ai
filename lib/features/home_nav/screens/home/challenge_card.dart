@@ -78,7 +78,7 @@ class ChallengeCard extends StatelessWidget {
           const SizedBox(height: 8),
           LinearProgressIndicator(
             value: progress,
-            backgroundColor: colorScheme.surface,
+            backgroundColor: colorScheme.secondary.withValues(alpha: 0.15),
             color: colorScheme.secondary,
             minHeight: 12,
             borderRadius: BorderRadius.circular(6),

@@ -91,7 +91,7 @@ class _ChatInputAreaState extends State<ChatInputArea> {
     final colorScheme = Theme.of(context).colorScheme;
 
     return Container(
-      padding: const EdgeInsets.only(top: 32, bottom: 24, left: 16, right: 16),
+      padding: const EdgeInsets.only(top: 16, bottom: 12, left: 16, right: 16),
       decoration: BoxDecoration(
         gradient: LinearGradient(
           begin: Alignment.bottomCenter,
