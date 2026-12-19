@@ -30,4 +30,11 @@ abstract class NutritionRepository {
     required String dateKey,
     required NutritionTargets targets,
   });
+
+  Future<Either<Failure, void>> updateProfileDetails({
+    required String uid,
+    String? displayName,
+    UserMeasurements? measurements,
+    UserPreferences? preferences,
+  });
 }

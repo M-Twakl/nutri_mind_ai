@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:nutri_mind_ai/core/helpers/theme/widgets/glass_card.dart';
 import 'package:nutri_mind_ai/core/localization/app_strings.dart';
 import 'package:nutri_mind_ai/features/auth/presentation/cubit/auth_session_cubit.dart';
+import 'package:nutri_mind_ai/features/home_nav/screens/profile/profile_sheets.dart';
 
 class SupportAndLogoutCard extends StatelessWidget {
   const SupportAndLogoutCard({super.key});
@@ -87,7 +88,7 @@ class SupportAndLogoutCard extends StatelessWidget {
               leading: Icon(Icons.help_outline, color: colorScheme.onSurfaceVariant),
               title: Text(AppStrings.supportAndFaq, style: textTheme.bodyMedium?.copyWith(color: colorScheme.onSurface)),
               trailing: Icon(Icons.chevron_right, color: colorScheme.onSurfaceVariant),
-              onTap: () {},
+              onTap: () => showSupportFaqSheet(context),
             ),
           ),
           Divider(color: colorScheme.outlineVariant.withValues(alpha: 0.3), height: 1, indent: 16, endIndent: 16),

@@ -29,6 +29,13 @@ abstract class NutritionRemoteDataSource {
     required String dateKey,
     required NutritionTargets targets,
   });
+
+  Future<void> updateProfileDetails({
+    required String uid,
+    String? displayName,
+    UserMeasurements? measurements,
+    UserPreferences? preferences,
+  });
 }
 
 class FirestoreNutritionRemoteDataSource implements NutritionRemoteDataSource {
@@ -87,6 +94,12 @@ class FirestoreNutritionRemoteDataSource implements NutritionRemoteDataSource {
         photoUrl: data['photoUrl'] as String?,
         targets: NutritionTargets.fromMap(
           data['targets'] as Map<String, dynamic>?,
+        ),
+        measurements: UserMeasurements.fromMap(
+          data['measurements'] as Map<String, dynamic>?,
+        ),
+        preferences: UserPreferences.fromMap(
+          data['preferences'] as Map<String, dynamic>?,
         ),
         xp: xp,
         level: (xp ~/ 500) + 1,
@@ -276,5 +289,21 @@ class FirestoreNutritionRemoteDataSource implements NutritionRemoteDataSource {
       SetOptions(merge: true),
     );
     await batch.commit();
+  }
+
+  @override
+  Future<void> updateProfileDetails({
+    required String uid,
+    String? displayName,
+    UserMeasurements? measurements,
+    UserPreferences? preferences,
+  }) async {
+    final payload = <String, dynamic>{};
+    if (displayName != null) payload['displayName'] = displayName.trim();
+    if (measurements != null) payload['measurements'] = measurements.toMap();
+    if (preferences != null) payload['preferences'] = preferences.toMap();
+    if (payload.isEmpty) return;
+
+    await _userDoc(uid).set(payload, SetOptions(merge: true));
   }
 }

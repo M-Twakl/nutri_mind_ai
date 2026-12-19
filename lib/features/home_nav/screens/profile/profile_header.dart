@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:nutri_mind_ai/core/helpers/theme/widgets/glass_card.dart';
 import 'package:nutri_mind_ai/features/auth/presentation/cubit/auth_session_cubit.dart';
+import 'package:nutri_mind_ai/features/home_nav/screens/profile/profile_sheets.dart';
 import 'package:nutri_mind_ai/features/nutrition/presentation/cubit/nutrition_cubit.dart';
 
 class ProfileHeader extends StatelessWidget {
@@ -60,15 +61,18 @@ class ProfileHeader extends StatelessWidget {
                   ),
                 ),
               ),
-              Container(
-                width: 32,
-                height: 32,
-                decoration: BoxDecoration(
-                  color: colorScheme.surface,
-                  shape: BoxShape.circle,
-                  border: Border.all(color: colorScheme.primary, width: 2),
+              GestureDetector(
+                onTap: () => showEditProfileSheet(context),
+                child: Container(
+                  width: 32,
+                  height: 32,
+                  decoration: BoxDecoration(
+                    color: colorScheme.surface,
+                    shape: BoxShape.circle,
+                    border: Border.all(color: colorScheme.primary, width: 2),
+                  ),
+                  child: Icon(Icons.edit, color: colorScheme.primary, size: 16),
                 ),
-                child: Icon(Icons.edit, color: colorScheme.primary, size: 16),
               ),
             ],
           ),

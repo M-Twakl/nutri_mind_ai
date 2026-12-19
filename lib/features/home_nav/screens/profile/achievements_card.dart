@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
 import 'package:nutri_mind_ai/core/helpers/theme/widgets/glass_card.dart';
+import 'package:nutri_mind_ai/features/nutrition/presentation/cubit/nutrition_cubit.dart';
 
 class AchievementsCard extends StatelessWidget {
   const AchievementsCard({super.key});
@@ -8,6 +11,14 @@ class AchievementsCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
+    final nutritionState = context.watch<NutritionCubit>().state;
+    final profile =
+        nutritionState is NutritionLoaded ? nutritionState.profile : null;
+    final dailyLog =
+        nutritionState is NutritionLoaded ? nutritionState.dailyLog : null;
+
+    final hasLoggedMeal = (dailyLog?.meals.isNotEmpty ?? false) || (profile?.xp ?? 0) > 0;
+    final level = profile?.level ?? 1;
 
     return GlassCard(
       child: Column(
@@ -18,19 +29,19 @@ class AchievementsCard extends StatelessWidget {
               Text('Achievements',
                   style: textTheme.titleLarge?.copyWith(color: colorScheme.onSurface, fontWeight: FontWeight.bold)),
               TextButton(
-                onPressed: () {},
+                onPressed: () => context.go('/challenges'),
                 child: Text('View All', style: textTheme.labelMedium?.copyWith(color: colorScheme.primary)),
               ),
             ],
           ),
           const SizedBox(height: 16),
-          const Row(
+          Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Expanded(child: AchievementBadge(icon: Icons.emoji_events, label: 'First Week', isActive: true)),
-              Expanded(child: AchievementBadge(icon: Icons.restaurant_menu, label: 'Macro Master', isActive: true)),
-              Expanded(child: AchievementBadge(icon: Icons.directions_run, label: 'Marathoner', isActive: false)),
-              Expanded(child: AchievementBadge(icon: Icons.psychology, label: 'Mindful Eater', isActive: false)),
+              Expanded(child: AchievementBadge(icon: Icons.emoji_events, label: 'First Meal', isActive: hasLoggedMeal)),
+              Expanded(child: AchievementBadge(icon: Icons.restaurant_menu, label: 'Macro Master', isActive: level >= 2)),
+              Expanded(child: AchievementBadge(icon: Icons.directions_run, label: 'Marathoner', isActive: level >= 3)),
+              Expanded(child: AchievementBadge(icon: Icons.psychology, label: 'Mindful Eater', isActive: level >= 5)),
             ],
           ),
         ],

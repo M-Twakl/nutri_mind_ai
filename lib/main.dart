@@ -9,6 +9,7 @@ import 'package:nutri_mind_ai/core/helpers/theme/theme_cubit.dart';
 import 'package:nutri_mind_ai/core/localization/app_strings.dart';
 import 'package:nutri_mind_ai/core/routing/app_router.dart';
 import 'package:nutri_mind_ai/features/auth/presentation/cubit/auth_session_cubit.dart';
+import 'package:nutri_mind_ai/features/challenges/presentation/cubit/challenges_cubit.dart';
 import 'package:nutri_mind_ai/features/nutrition/presentation/cubit/nutrition_cubit.dart';
 import 'firebase_options.dart';
 
@@ -37,6 +38,7 @@ class _MyAppState extends State<MyApp> {
   late final AuthSessionCubit _authSessionCubit;
   late final ThemeCubit _themeCubit;
   late final NutritionCubit _nutritionCubit;
+  late final ChallengesCubit _challengesCubit;
   late final GoRouter _router;
 
   @override
@@ -45,6 +47,7 @@ class _MyAppState extends State<MyApp> {
     _authSessionCubit = sl<AuthSessionCubit>();
     _themeCubit = sl<ThemeCubit>();
     _nutritionCubit = sl<NutritionCubit>();
+    _challengesCubit = sl<ChallengesCubit>();
     _router = AppRouter.createRouter(_authSessionCubit);
   }
 
@@ -61,6 +64,7 @@ class _MyAppState extends State<MyApp> {
         BlocProvider.value(value: _authSessionCubit),
         BlocProvider.value(value: _themeCubit),
         BlocProvider.value(value: _nutritionCubit),
+        BlocProvider.value(value: _challengesCubit),
       ],
       child: BlocListener<AuthSessionCubit, AuthSessionState>(
         listener: (context, authState) {
@@ -70,8 +74,10 @@ class _MyAppState extends State<MyApp> {
               email: authState.user.email,
               displayName: authState.user.displayName,
             );
+            _challengesCubit.startWatching(authState.user.uid);
           } else if (authState is AuthUnauthenticated) {
             _nutritionCubit.clear();
+            _challengesCubit.clear();
           }
         },
         child: BlocBuilder<ThemeCubit, ThemeMode>(

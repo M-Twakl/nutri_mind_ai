@@ -129,4 +129,44 @@ class AppStrings {
   static const String mealAlreadyLogged = 'Logged';
   static const String cameraPermissionError =
       'Camera access is unavailable. Please grant camera permission in settings.';
+  static const String voiceUnavailable =
+      'Speech recognition is unavailable on this device.';
+  static const String listeningHint = 'Listening...';
+
+  // Challenges
+  static const String myChallenges = 'My Challenges';
+  static const String communityTab = 'Community';
+  static const String activeChallenges = 'Active Challenges';
+  static const String communityChallenges = 'Community Challenges';
+  static const String joinChallenge = 'Join Challenge';
+  static const String leaveChallenge = 'Leave';
+  static const String logProgress = '+1 Progress';
+  static const String completedLabel = 'Completed';
+  static const String noJoinedChallenges =
+      'You have not joined any challenges yet. Switch to the Community tab to join one!';
+
+  // Search & Notifications
+  static const String searchHint = 'Search meals or challenges...';
+  static const String noSearchResults = 'No matching meals or challenges found.';
+  static const String notificationsTitle = 'Notifications';
+  static const String noNotifications =
+      'You are all caught up! Log meals and join challenges to see updates here.';
+
+  // Profile, Goals, Measurements, Preferences & FAQ
+  static const String saveChanges = 'Save Changes';
+  static const String profileUpdated = 'Profile updated!';
+  static const String goalsTitle = 'Nutrition Goals';
+  static const String goalsUpdated = 'Daily targets updated!';
+  static const String measurementsTitle = 'Body Measurements';
+  static const String weightKg = 'Weight (kg)';
+  static const String heightCm = 'Height (cm)';
+  static const String ageLabel = 'Age';
+  static const String activityLevel = 'Activity Level';
+  static const String measurementsUpdated = 'Measurements saved!';
+  static const String preferencesTitle = 'Dietary Preferences';
+  static const String dietType = 'Diet Style';
+  static const String allergiesLabel = 'Allergies / Restrictions';
+  static const String allergiesHint = 'e.g., Peanuts, Lactose';
+  static const String preferencesUpdated = 'Preferences saved!';
+  static const String faqTitle = 'Support & FAQ';
 }

@@ -153,6 +153,23 @@ class NutritionCubit extends Cubit<NutritionState> {
     return result.isRight();
   }
 
+  Future<bool> updateProfileDetails({
+    String? displayName,
+    UserMeasurements? measurements,
+    UserPreferences? preferences,
+  }) async {
+    final uid = _activeUid;
+    if (uid == null) return false;
+
+    final result = await _repository.updateProfileDetails(
+      uid: uid,
+      displayName: displayName,
+      measurements: measurements,
+      preferences: preferences,
+    );
+    return result.isRight();
+  }
+
   void clear() {
     _activeUid = null;
     _latestProfile = null;

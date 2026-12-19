@@ -6,6 +6,11 @@ import 'package:nutri_mind_ai/features/auth/domain/repositories/auth_repository.
 import 'package:nutri_mind_ai/features/auth/domain/usecases/auth_usecases.dart';
 import 'package:nutri_mind_ai/features/auth/presentation/cubit/auth_form_cubit.dart';
 import 'package:nutri_mind_ai/features/auth/presentation/cubit/auth_session_cubit.dart';
+import 'package:nutri_mind_ai/features/challenges/data/datasources/challenges_remote_data_source.dart';
+import 'package:nutri_mind_ai/features/challenges/data/repositories/challenges_repository_impl.dart';
+import 'package:nutri_mind_ai/features/challenges/domain/repositories/challenges_repository.dart';
+import 'package:nutri_mind_ai/features/challenges/domain/usecases/challenges_usecases.dart';
+import 'package:nutri_mind_ai/features/challenges/presentation/cubit/challenges_cubit.dart';
 import 'package:nutri_mind_ai/features/nutrition/data/datasources/nutrition_remote_data_source.dart';
 import 'package:nutri_mind_ai/features/nutrition/data/repositories/nutrition_repository_impl.dart';
 import 'package:nutri_mind_ai/features/nutrition/domain/repositories/nutrition_repository.dart';
@@ -82,6 +87,31 @@ Future<void> initDependencies() async {
       logMealUseCase: sl(),
       deleteMealUseCase: sl(),
       updateTargetsUseCase: sl(),
+    ),
+  );
+
+  // Challenges Data Sources
+  sl.registerLazySingleton<ChallengesRemoteDataSource>(
+    () => FirestoreChallengesRemoteDataSource(),
+  );
+
+  // Challenges Repositories
+  sl.registerLazySingleton<ChallengesRepository>(
+    () => ChallengesRepositoryImpl(sl()),
+  );
+
+  // Challenges Use Cases
+  sl.registerLazySingleton(() => JoinChallengeUseCase(sl()));
+  sl.registerLazySingleton(() => LeaveChallengeUseCase(sl()));
+  sl.registerLazySingleton(() => LogChallengeProgressUseCase(sl()));
+
+  // Challenges Cubits
+  sl.registerLazySingleton<ChallengesCubit>(
+    () => ChallengesCubit(
+      repository: sl(),
+      joinUseCase: sl(),
+      leaveUseCase: sl(),
+      logProgressUseCase: sl(),
     ),
   );
 }

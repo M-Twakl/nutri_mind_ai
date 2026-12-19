@@ -113,12 +113,74 @@ class DailyNutritionLog extends Equatable {
       ];
 }
 
+class UserMeasurements extends Equatable {
+  final double weightKg;
+  final double heightCm;
+  final int age;
+  final String activityLevel; // 'Sedentary' | 'Moderate' | 'Active'
+
+  const UserMeasurements({
+    this.weightKg = 70.0,
+    this.heightCm = 175.0,
+    this.age = 25,
+    this.activityLevel = 'Moderate',
+  });
+
+  Map<String, dynamic> toMap() => {
+        'weightKg': weightKg,
+        'heightCm': heightCm,
+        'age': age,
+        'activityLevel': activityLevel,
+      };
+
+  factory UserMeasurements.fromMap(Map<String, dynamic>? map) {
+    if (map == null) return const UserMeasurements();
+    return UserMeasurements(
+      weightKg: (map['weightKg'] as num?)?.toDouble() ?? 70.0,
+      heightCm: (map['heightCm'] as num?)?.toDouble() ?? 175.0,
+      age: (map['age'] as num?)?.toInt() ?? 25,
+      activityLevel: map['activityLevel'] as String? ?? 'Moderate',
+    );
+  }
+
+  @override
+  List<Object?> get props => [weightKg, heightCm, age, activityLevel];
+}
+
+class UserPreferences extends Equatable {
+  final String dietType; // 'Balanced' | 'High Protein' | 'Keto' | 'Vegan'
+  final String allergies;
+
+  const UserPreferences({
+    this.dietType = 'Balanced',
+    this.allergies = '',
+  });
+
+  Map<String, dynamic> toMap() => {
+        'dietType': dietType,
+        'allergies': allergies,
+      };
+
+  factory UserPreferences.fromMap(Map<String, dynamic>? map) {
+    if (map == null) return const UserPreferences();
+    return UserPreferences(
+      dietType: map['dietType'] as String? ?? 'Balanced',
+      allergies: map['allergies'] as String? ?? '',
+    );
+  }
+
+  @override
+  List<Object?> get props => [dietType, allergies];
+}
+
 class UserNutritionProfile extends Equatable {
   final String uid;
   final String displayName;
   final String email;
   final String? photoUrl;
   final NutritionTargets targets;
+  final UserMeasurements measurements;
+  final UserPreferences preferences;
   final int xp;
   final int level;
 
@@ -128,6 +190,8 @@ class UserNutritionProfile extends Equatable {
     this.email = '',
     this.photoUrl,
     this.targets = const NutritionTargets(),
+    this.measurements = const UserMeasurements(),
+    this.preferences = const UserPreferences(),
     this.xp = 0,
     this.level = 1,
   });
@@ -136,6 +200,15 @@ class UserNutritionProfile extends Equatable {
   int get xpForNextLevel => 500;
 
   @override
-  List<Object?> get props =>
-      [uid, displayName, email, photoUrl, targets, xp, level];
+  List<Object?> get props => [
+        uid,
+        displayName,
+        email,
+        photoUrl,
+        targets,
+        measurements,
+        preferences,
+        xp,
+        level,
+      ];
 }

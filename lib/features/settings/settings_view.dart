@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:nutri_mind_ai/core/helpers/theme/theme_cubit.dart';
 import 'package:nutri_mind_ai/core/localization/app_strings.dart';
 import 'package:nutri_mind_ai/features/auth/presentation/cubit/auth_session_cubit.dart';
+import 'package:nutri_mind_ai/features/home_nav/screens/profile/profile_sheets.dart';
 
 
 class SettingsScreen extends StatelessWidget {
@@ -93,7 +94,7 @@ class SettingsScreen extends StatelessWidget {
                         leading: Icon(Icons.person_outline, color: colorScheme.onSurface),
                         title: Text(AppStrings.editProfile, style: theme.textTheme.bodyLarge),
                         trailing: Icon(Icons.chevron_right, color: colorScheme.onSurfaceVariant),
-                        onTap: () {},
+                        onTap: () => showEditProfileSheet(context),
                       ),
                     ),
                     const SizedBox(height: 5,),

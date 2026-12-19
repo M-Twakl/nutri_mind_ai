@@ -1,10 +1,16 @@
 import 'package:flutter/material.dart';
+import 'package:nutri_mind_ai/core/localization/app_strings.dart';
+import 'package:speech_to_text/speech_to_text.dart';
 
 class ChatInputArea extends StatefulWidget {
   final Function(String) onSendMessage;
   final VoidCallback onPickImage;
 
-  const ChatInputArea({super.key, required this.onSendMessage, required this.onPickImage});
+  const ChatInputArea({
+    super.key,
+    required this.onSendMessage,
+    required this.onPickImage,
+  });
 
   @override
   State<ChatInputArea> createState() => _ChatInputAreaState();
@@ -12,6 +18,8 @@ class ChatInputArea extends StatefulWidget {
 
 class _ChatInputAreaState extends State<ChatInputArea> {
   final TextEditingController _controller = TextEditingController();
+  final SpeechToText _speech = SpeechToText();
+  bool _isListening = false;
 
   void _handleSend() {
     if (_controller.text.trim().isNotEmpty) {
@@ -20,8 +28,60 @@ class _ChatInputAreaState extends State<ChatInputArea> {
     }
   }
 
+  Future<void> _toggleListening() async {
+    if (_isListening) {
+      await _speech.stop();
+      if (mounted) setState(() => _isListening = false);
+      return;
+    }
+
+    try {
+      final available = await _speech.initialize(
+        onStatus: (status) {
+          if (status == 'done' || status == 'notListening') {
+            if (mounted) setState(() => _isListening = false);
+          }
+        },
+        onError: (_) {
+          if (mounted) setState(() => _isListening = false);
+        },
+      );
+
+      if (!available) {
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(content: Text(AppStrings.voiceUnavailable)),
+          );
+        }
+        return;
+      }
+
+      setState(() => _isListening = true);
+      await _speech.listen(
+        onResult: (result) {
+          if (mounted) {
+            setState(() {
+              _controller.text = result.recognizedWords;
+              _controller.selection = TextSelection.fromPosition(
+                TextPosition(offset: _controller.text.length),
+              );
+            });
+          }
+        },
+      );
+    } catch (_) {
+      if (mounted) {
+        setState(() => _isListening = false);
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text(AppStrings.voiceUnavailable)),
+        );
+      }
+    }
+  }
+
   @override
   void dispose() {
+    _speech.stop();
     _controller.dispose();
     super.dispose();
   }
@@ -38,8 +98,8 @@ class _ChatInputAreaState extends State<ChatInputArea> {
           end: Alignment.topCenter,
           colors: [
             colorScheme.surface,
-            colorScheme.surface.withOpacity(0.9),
-            colorScheme.surface.withOpacity(0.0),
+            colorScheme.surface.withValues(alpha: 0.9),
+            colorScheme.surface.withValues(alpha: 0.0),
           ],
         ),
       ),
@@ -59,37 +119,55 @@ class _ChatInputAreaState extends State<ChatInputArea> {
 
   Widget _buildSuggestions(BuildContext context) {
     final suggestions = [
-      {'icon': Icons.photo_camera_outlined, 'text': 'Scan my meal'},
-      {'icon': Icons.restaurant_menu, 'text': 'Dinner ideas'},
-      {'icon': Icons.trending_up, 'text': 'Check my goals'},
-      {'icon': Icons.water_drop_outlined, 'text': 'Log water'},
+      {'icon': Icons.photo_camera_outlined, 'text': 'Scan my meal', 'scan': true},
+      {'icon': Icons.restaurant_menu, 'text': 'Healthy dinner ideas', 'scan': false},
+      {'icon': Icons.trending_up, 'text': 'How to hit my protein goal?', 'scan': false},
+      {'icon': Icons.water_drop_outlined, 'text': 'Hydration tips', 'scan': false},
     ];
 
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,
       physics: const BouncingScrollPhysics(),
       child: Row(
-        children: suggestions.map((s) => Padding(
-          padding: const EdgeInsets.only(right: 12),
-          child: _buildChip(context, s['icon'] as IconData, s['text'] as String),
-        )).toList(),
+        children: suggestions
+            .map(
+              (s) => Padding(
+                padding: const EdgeInsets.only(right: 12),
+                child: _buildChip(
+                  context,
+                  s['icon'] as IconData,
+                  s['text'] as String,
+                  isScan: s['scan'] as bool,
+                ),
+              ),
+            )
+            .toList(),
       ),
     );
   }
 
-  Widget _buildChip(BuildContext context, IconData icon, String text) {
+  Widget _buildChip(
+    BuildContext context,
+    IconData icon,
+    String text, {
+    bool isScan = false,
+  }) {
     final colorScheme = Theme.of(context).colorScheme;
 
     return InkWell(
       onTap: () {
-        _controller.text = text;
+        if (isScan) {
+          widget.onPickImage();
+        } else {
+          widget.onSendMessage(text);
+        }
       },
       borderRadius: BorderRadius.circular(24),
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
         decoration: BoxDecoration(
-          color: colorScheme.primary.withOpacity(0.1),
-          border: Border.all(color: colorScheme.primary.withOpacity(0.2)),
+          color: colorScheme.primary.withValues(alpha: 0.1),
+          border: Border.all(color: colorScheme.primary.withValues(alpha: 0.2)),
           borderRadius: BorderRadius.circular(24),
         ),
         child: Row(
@@ -117,14 +195,19 @@ class _ChatInputAreaState extends State<ChatInputArea> {
     return Container(
       padding: const EdgeInsets.all(8),
       decoration: BoxDecoration(
-        color: colorScheme.surfaceVariant,
+        color: colorScheme.surfaceContainerHighest,
         borderRadius: BorderRadius.circular(24),
-        border: Border.all(color: colorScheme.outlineVariant.withOpacity(0.3)),
+        border: Border.all(
+          color: colorScheme.outlineVariant.withValues(alpha: 0.3),
+        ),
       ),
       child: Row(
         children: [
           IconButton(
-            icon: Icon(Icons.add_photo_alternate_outlined, color: colorScheme.onSurfaceVariant),
+            icon: Icon(
+              Icons.add_photo_alternate_outlined,
+              color: colorScheme.onSurfaceVariant,
+            ),
             onPressed: widget.onPickImage,
           ),
           Expanded(
@@ -132,8 +215,12 @@ class _ChatInputAreaState extends State<ChatInputArea> {
               controller: _controller,
               style: TextStyle(color: colorScheme.onSurface),
               decoration: InputDecoration(
-                hintText: 'Message NutriMind...',
-                hintStyle: TextStyle(color: colorScheme.onSurfaceVariant.withOpacity(0.5)),
+                hintText: _isListening
+                    ? AppStrings.listeningHint
+                    : AppStrings.messageHint,
+                hintStyle: TextStyle(
+                  color: colorScheme.onSurfaceVariant.withValues(alpha: 0.5),
+                ),
                 border: InputBorder.none,
                 isDense: true,
                 contentPadding: const EdgeInsets.symmetric(horizontal: 12),
@@ -142,8 +229,13 @@ class _ChatInputAreaState extends State<ChatInputArea> {
             ),
           ),
           IconButton(
-            icon: Icon(Icons.mic_none, color: colorScheme.onSurfaceVariant),
-            onPressed: () {},
+            icon: Icon(
+              _isListening ? Icons.mic : Icons.mic_none,
+              color: _isListening
+                  ? colorScheme.primary
+                  : colorScheme.onSurfaceVariant,
+            ),
+            onPressed: _toggleListening,
           ),
           Container(
             margin: const EdgeInsets.only(left: 4),
@@ -156,7 +248,7 @@ class _ChatInputAreaState extends State<ChatInputArea> {
               borderRadius: BorderRadius.circular(16),
               boxShadow: [
                 BoxShadow(
-                  color: colorScheme.primary.withOpacity(0.3),
+                  color: colorScheme.primary.withValues(alpha: 0.3),
                   blurRadius: 15,
                   offset: const Offset(0, 4),
                 ),

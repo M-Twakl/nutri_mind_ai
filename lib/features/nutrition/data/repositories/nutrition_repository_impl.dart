@@ -90,4 +90,24 @@ class NutritionRepositoryImpl implements NutritionRepository {
       return Left(ServerFailure(e.toString()));
     }
   }
+
+  @override
+  Future<Either<Failure, void>> updateProfileDetails({
+    required String uid,
+    String? displayName,
+    UserMeasurements? measurements,
+    UserPreferences? preferences,
+  }) async {
+    try {
+      await _remoteDataSource.updateProfileDetails(
+        uid: uid,
+        displayName: displayName,
+        measurements: measurements,
+        preferences: preferences,
+      );
+      return const Right(null);
+    } catch (e) {
+      return Left(ServerFailure(e.toString()));
+    }
+  }
 }

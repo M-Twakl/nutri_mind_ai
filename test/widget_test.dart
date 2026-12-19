@@ -9,6 +9,8 @@ import 'package:nutri_mind_ai/features/auth/domain/repositories/auth_repository.
 import 'package:nutri_mind_ai/features/auth/domain/usecases/auth_usecases.dart';
 import 'package:nutri_mind_ai/features/auth/login/login_form_field.dart';
 import 'package:nutri_mind_ai/features/auth/presentation/cubit/auth_form_cubit.dart';
+import 'package:nutri_mind_ai/features/home_nav/screens/home/progress_card.dart';
+import 'package:nutri_mind_ai/features/nutrition/domain/entities/nutrition_entities.dart';
 
 class _StubAuthRepository implements AuthRepository {
   @override
@@ -89,5 +91,38 @@ void main() {
     expect(find.text(AppStrings.sendResetLink), findsOneWidget);
 
     await formCubit.close();
+  });
+
+  testWidgets('ProgressCard renders dynamic consumed calories and macros',
+      (WidgetTester tester) async {
+    const dailyLog = DailyNutritionLog(
+      dateKey: '2026-12-19',
+      targets: NutritionTargets(
+        dailyCalories: 2000,
+        proteinG: 140,
+        carbsG: 200,
+        fatG: 65,
+      ),
+      consumedCalories: 850,
+      consumedProteinG: 62,
+      consumedCarbsG: 90,
+      consumedFatG: 24,
+    );
+
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: Scaffold(
+          body: SingleChildScrollView(
+            child: ProgressCard(dailyLog: dailyLog),
+          ),
+        ),
+      ),
+    );
+
+    expect(find.text('850'), findsOneWidget);
+    expect(find.text('/ 2000 kcal'), findsOneWidget);
+    expect(find.text('62g / 140g'), findsOneWidget);
+    expect(find.text('90g / 200g'), findsOneWidget);
+    expect(find.text('24g / 65g'), findsOneWidget);
   });
 }
