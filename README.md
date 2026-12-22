@@ -60,7 +60,7 @@ Designed with a **glassmorphic Wellness-First UI** supporting both **Dark Mode**
 
 ## Screenshots & Demo
 
-> **[App Demo]**
+### App Demo
 
 https://github.com/user-attachments/assets/a66fce93-80e9-4a06-b782-549a18b0f7e2
 
