@@ -1,3 +1,7 @@
+
+
+
+
 <div align="center">
   <img src="assets/images/logo.png" alt="NutriMind AI Logo" width="110" />
   <h1>NutriMind AI</h1>
@@ -56,7 +60,9 @@ Designed with a **glassmorphic Wellness-First UI** supporting both **Dark Mode**
 
 ## Screenshots & Demo
 
-> **[Watch Full App Demo Video](docs/screenshots/demo.mp4)**
+> **[App Demo]**
+
+https://github.com/user-attachments/assets/a66fce93-80e9-4a06-b782-549a18b0f7e2
 
 | Home (Dark) — Overview | Home (Dark) — Meals & XP | Home (Light Mode) | Community Challenges |
 | :---: | :---: | :---: | :---: |
